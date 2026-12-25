@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: five-game
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    region: frankfurt
+    autoDeploy: true
