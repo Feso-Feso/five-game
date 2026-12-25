@@ -339,6 +339,25 @@ body:before{background:radial-gradient(ellipse at center,transparent 30%,rgba(0,
 .search-cinematic.matched .cinema-found{animation:cinemaWord 1s ease 15.05s forwards!important}
 .search-cinematic.matched .cinema-hands{animation:cinemaHandsFade 1.4s ease 11.9s forwards!important}
 .search-cinematic.matched{animation:sceneFade 1.2s ease 17.25s forwards!important}
+
+/* Match scene driven by one sequential Web Animations timeline */
+.search-cinematic.matched .cinema-left,.search-cinematic.matched .cinema-right,.search-cinematic.matched .cinema-weave,.search-cinematic.matched .cinema-contact,.search-cinematic.matched .cinema-flare,.search-cinematic.matched .cinema-whiteout,.search-cinematic.matched .cinema-dust,.search-cinematic.matched .cinema-found,.search-cinematic.matched .cinema-hands,.search-cinematic.matched{animation:none!important}
+.search-cinematic.matched .cinema-thread,.search-cinematic.matched .finger-detail{stroke-dasharray:1;stroke-dashoffset:1;opacity:1}
+.search-cinematic.matched .cinema-found{display:block;opacity:0;top:68%;font-size:clamp(24px,6vw,40px);letter-spacing:.32em}
+.search-cinematic .cinema-hands{width:min(96vw,760px);max-height:76vh}
+.search-cinematic .cinema-flare{z-index:3;pointer-events:none}
+.search-cinematic .cinema-whiteout{z-index:4}
+.search-cinematic .cinema-dust{z-index:5;pointer-events:none}
+.search-cinematic .cinema-found{z-index:6}
+/* Match the supplied portrait hand: preserve its native 736:1600 proportions */
+#game .board,#ownBoard{width:min(94vw,calc(94dvh * .46),560px)!important;height:min(94dvh,1100px)!important;aspect-ratio:0.46!important;margin:0 auto!important;overflow:hidden!important;background:#000!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#game .board .hand-outline,#ownBoard .hand-outline,.mini-board .hand-outline{position:absolute;inset:0;width:100%;height:100%;object-fit:fill!important;object-position:center!important;transform:none!important;display:block;z-index:0;pointer-events:none;opacity:.82!important;filter:none!important}
+#game .board.back-side .hand-outline{transform:scaleX(-1)!important}
+#game .board .num,#ownBoard .num{z-index:2!important;min-width:0!important;min-height:0!important;padding:0!important;font-size:clamp(12px,3vw,16px)!important;line-height:1!important;transform:translate(-50%,-50%);white-space:nowrap;color:#f5f0e5!important;text-shadow:0 1px 3px #000,0 0 5px #000!important}
+#game .game-layout{justify-content:center!important;align-items:center!important}
+#game .mini-board{aspect-ratio:.46!important}
+#game .mini-board .hand-outline{object-fit:fill!important;transform:none!important}
+@media(max-width:480px){#game .board,#ownBoard{width:min(94vw,calc(94dvh * .46))!important;height:94dvh!important;aspect-ratio:.46!important}}
 </style></head><body><div id="searchCinematic" class="search-cinematic hidden" aria-live="polite">
 <div class="cinema-flare"></div><svg class="cinema-dust" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="cinema-whiteout"></div>
 <svg class="cinema-hands" viewBox="0 0 900 560" aria-hidden="true">
@@ -607,25 +626,25 @@ async function copyRoomCode(){
   }catch(e){$("lobbyStatus").textContent=value+" — "+tr("manualCopy");return false;}
 }
 $("copyCode").onclick=copyRoomCode;
-const HAND_POLYGON=[[178,560],[171,514],[158,470],[145,426],[128,386],[108,348],[82,313],[58,278],[44,246],[43,222],[51,205],[66,198],[83,204],[104,226],[126,254],[144,278],[155,270],[151,235],[145,192],[139,151],[135,112],[137,82],[148,64],[164,60],[178,70],[187,95],[194,133],[199,164],[205,132],[210,91],[217,56],[231,39],[248,40],[260,56],[262,83],[255,126],[249,165],[257,180],[273,148],[290,115],[307,91],[325,90],[338,105],[337,130],[322,167],[303,211],[292,239],[307,222],[329,202],[346,207],[356,224],[350,246],[331,278],[312,314],[299,354],[287,398],[272,443],[256,490],[248,535],[245,560]];
+const HAND_POLYGON=[[150,860],[145,815],[133,770],[119,724],[108,678],[96,632],[79,590],[62,552],[47,514],[39,480],[43,457],[57,444],[73,445],[91,462],[110,488],[126,516],[137,535],[142,515],[139,478],[134,437],[129,396],[126,354],[127,319],[135,297],[150,290],[164,299],[172,322],[179,360],[185,398],[189,425],[194,385],[198,342],[203,300],[210,267],[222,248],[238,250],[250,265],[253,291],[249,331],[244,373],[239,412],[244,433],[258,401],[273,365],[291,334],[308,318],[325,322],[336,339],[333,362],[319,400],[301,441],[285,479],[278,508],[295,487],[315,465],[333,452],[350,458],[359,475],[355,496],[339,523],[320,552],[302,584],[287,623],[274,667],[261,711],[249,756],[239,803],[236,860]];
 function pointSegmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/len)):0;return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));}
 function insideHand(x,y,margin=12){let inside=false,min=Infinity;for(let i=0,j=HAND_POLYGON.length-1;i<HAND_POLYGON.length;j=i++){const a=HAND_POLYGON[i],b=HAND_POLYGON[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside;min=Math.min(min,pointSegmentDistance(x,y,a[0],a[1],b[0],b[1]));}return inside&&min>=margin;}
 function generateField(){
- const n=count(),pts=[],minGap=n>=100?18:n>=50?25:30,edgeMargin=n>=100?15:23;
+ const n=count(),pts=[],minGap=n>=100?22:n>=50?29:34,edgeMargin=n>=100?18:25;
  for(let i=1;i<=n;i++){
   let p=null,tries=0;
-  while(tries++<2600){
-   const x=38+Math.random()*324,y=28+Math.random()*524;
+  while(tries++<5000){
+   const x=28+Math.random()*344,y=240+Math.random()*610;
    if(!insideHand(x,y,edgeMargin))continue;
-   if(pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*560-y)<minGap))continue;
-   p={n:i,x:x/400,y:y/560,...(n>=100?{side:i<=50?"palm":"back"}:{})};break;
+   if(pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*870-y)<minGap))continue;
+   p={n:i,x:x/400,y:y/870,...(n>=100?{side:i<=50?"palm":"back"}:{})};break;
   }
   if(!p){
-   for(let y=28;y<550&&!p;y+=12)for(let x=38;x<362&&!p;x+=12){
-    if(insideHand(x,y,edgeMargin+2)&&!pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*560-y)<minGap))p={n:i,x:x/400,y:y/560,...(n>=100?{side:i<=50?"palm":"back"}:{})};
+   for(let y=255;y<855&&!p;y+=10)for(let x=28;x<372&&!p;x+=10){
+    if(insideHand(x,y,edgeMargin+2)&&!pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*870-y)<minGap))p={n:i,x:x/400,y:y/870,...(n>=100?{side:i<=50?"palm":"back"}:{})};
    }
   }
-  if(!p)throw new Error("Не удалось разместить все числа внутри безопасной области ладони");
+  if(!p)throw new Error("Не удалось разместить числа внутри контура руки");
   pts.push(p);
  }
  return pts;
@@ -652,15 +671,46 @@ function drawHand(el,field,clickable=false){
 $("ready").onclick=()=>{if(!ownField.length){status("Сначала подготовь поле.");return;}socket.emit("player:ready");$("ready").disabled=true;status(tr("waitReady"));};
 socket.on("room:created",async d=>{settings=d.settings;enterRoom(d.code);show("hostSettings");status(tr("roomCreated"));await copyRoomCode();});
 socket.on("room:joined",d=>{settings=d.settings;enterRoom(d.code);show("hostSettings");document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===settings.mode));$("hiddenGoal").checked=settings.hidden;$("duration").value=settings.duration;$("autoPlace").checked=settings.placement==="AUTO";status(tr("roomJoined"));});
+async function playMatchCinema(scene){
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const left=scene.querySelector(".cinema-left"),right=scene.querySelector(".cinema-right");
+ const paths=[...scene.querySelectorAll(".cinema-thread,.finger-detail")];
+ const weave=scene.querySelector(".cinema-weave"),contact=scene.querySelector(".cinema-contact");
+ const flare=scene.querySelector(".cinema-flare"),white=scene.querySelector(".cinema-whiteout");
+ const dust=scene.querySelector(".cinema-dust"),word=scene.querySelector(".cinema-found");
+ const hands=scene.querySelector(".cinema-hands");
+ const draw=(el,duration=3800)=>{if(!el)return Promise.resolve();const len=el.getTotalLength?el.getTotalLength():1800;el.style.strokeDasharray=String(len);el.style.strokeDashoffset=String(len);return el.animate([{strokeDashoffset:len,opacity:1},{strokeDashoffset:0,opacity:1}],{duration,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"}).finished.catch(()=>{});};
+ [left,right].forEach(g=>g?.querySelectorAll("path").forEach(p=>{p.style.opacity="1";p.style.stroke="#f4fff8";p.style.strokeWidth="2.2";}));
+ if(hands)hands.style.opacity="1";
+ await Promise.all([left,right].map(g=>g?Promise.all([...g.querySelectorAll("path")].map(p=>draw(p,3900))):Promise.resolve()));
+ await Promise.all([left,right].map((g,i)=>g?g.animate([{transform:"translateX(0)"},{transform:"translateX("+(i===0?18:-18)+"px)"}],{duration:1300,easing:"ease-in-out",fill:"forwards"}).finished.catch(()=>{}):Promise.resolve()));
+ await wait(450);
+ if(contact){contact.style.opacity="1";contact.animate([{opacity:.15,strokeWidth:2},{opacity:1,strokeWidth:9},{opacity:.72,strokeWidth:5}],{duration:1700,easing:"ease-in-out",fill:"forwards"});}
+ await wait(1800);
+ if(weave){weave.style.opacity="1";const wp=[...weave.querySelectorAll("path")];await Promise.all(wp.map(p=>draw(p,2600)));}
+ await wait(250);
+ if(flare){flare.style.opacity="0";await flare.animate([{opacity:0,transform:"scale(.08)"},{opacity:.95,transform:"scale(4)"},{opacity:.75,transform:"scale(12)"},{opacity:0,transform:"scale(20)"}],{duration:2100,easing:"cubic-bezier(.2,.7,.2,1)",fill:"forwards"}).finished.catch(()=>{});}
+ if(white){white.style.opacity="0";white.animate([{opacity:0},{opacity:.92},{opacity:.65},{opacity:0}],{duration:1700,easing:"ease-out",fill:"forwards"});}
+ if(dust){dust.style.opacity="1";[...dust.querySelectorAll("circle")].forEach(c=>{const delay=parseFloat(c.style.getPropertyValue("--delay"))*350;const dur=950+parseFloat(c.style.getPropertyValue("--dur"))*250;c.animate([{opacity:0,transform:"translate(0,0) scale(.2)"},{opacity:1,offset:.12},{opacity:.75,offset:.65},{opacity:0,transform:"translate("+c.style.getPropertyValue("--dx")+","+c.style.getPropertyValue("--dy")+") scale(.04)"}],{duration:dur,delay,easing:"ease-out",fill:"forwards"});});}
+ await wait(1100);
+ if(word){word.style.display="block";word.style.opacity="0";word.animate([{opacity:0,transform:"translateY(12px)",filter:"blur(6px)"},{opacity:1,transform:"translateY(0)",filter:"blur(0)"}],{duration:900,easing:"ease-out",fill:"forwards"});}
+ await wait(1500);
+ if(hands)hands.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.88)"}],{duration:900,easing:"ease-in",fill:"forwards"});
+ await wait(900);
+ scene.animate([{opacity:1},{opacity:0}],{duration:850,easing:"ease-in",fill:"forwards"});
+ await wait(900);
+ scene.classList.add("hidden");scene.style.display="";
+ hide("home");show("lobby");status(tr("foundStatus"));
+}
 function beginMatchedSequence(code){
  if(code){roomCode=code;$("roomCode").textContent=code;}
  if(matchFound)return;
  matchFound=true;searching=false;clearTimeout(searchRetryTimer);
  $("findOpponent").disabled=false;$("createRoom").disabled=false;hide("cancelSearch");
  clearTimeout(cinemaTimer);
- const scene=resetCinema(false);scene.classList.remove("hidden");scene.style.display="grid";void scene.offsetWidth;scene.classList.add("matched");void scene.offsetWidth;
+ const scene=resetCinema(false);scene.classList.remove("hidden");scene.style.display="grid";scene.style.opacity="1";
  $("searchStatus").textContent=tr("foundStatus");
- cinemaTimer=setTimeout(()=>{scene.classList.add("hidden");scene.style.display="";hide("home");show("lobby");status(tr("foundStatus"));},19000);
+ playMatchCinema(scene);
 }
 socket.on("match:found",d=>beginMatchedSequence(d?.code));
 socket.on("match:searching",()=>{
