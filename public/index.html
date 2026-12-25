@@ -429,22 +429,34 @@ body:before{background:radial-gradient(ellipse at center,transparent 30%,rgba(0,
  #game .board,#ownBoard{width:min(96vw,calc(72dvh * 0.45977),520px)!important;max-height:72dvh!important}
 }
 
+
+/* Search sequence: only the two mirrored hand contours are visible while they draw. */
+.search-cinematic{background:#010204!important}
+.search-cinematic:before,.search-cinematic:after{content:none!important;display:none!important}
+.cinema-hands{z-index:2;width:min(98vw,820px)!important;max-height:80vh!important;overflow:visible;filter:none!important}
+.cinema-left,.cinema-right{fill:none!important}
+.cinema-thread{fill:none!important;stroke:#bcecff!important;stroke-width:1.75!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:drop-shadow(0 0 3px rgba(173,229,255,.9)) drop-shadow(0 0 9px rgba(91,183,236,.45))!important}
+.cinema-volume,.finger-detail,.palm-crease{display:none!important}
+.cinema-weave{stroke:#d9f5ff!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:drop-shadow(0 0 4px rgba(191,235,255,.9)) drop-shadow(0 0 10px rgba(93,187,238,.5))!important}
+.cinema-contact{display:none!important}
+.search-cinematic .cinema-flare,.search-cinematic .cinema-whiteout,.search-cinematic .cinema-dust{opacity:0}
+
 </style></head><body><div id="searchCinematic" class="search-cinematic hidden" aria-live="polite">
 <div class="cinema-flare"></div><svg class="cinema-dust" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="cinema-whiteout"></div>
-<svg class="cinema-hands" viewBox="0 0 900 560" aria-hidden="true"><defs><linearGradient id="handEdge" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6bdcff"/><stop offset="28%" stop-color="#e7fbff"/><stop offset="53%" stop-color="#ff9bcf"/><stop offset="76%" stop-color="#b6eaff"/><stop offset="100%" stop-color="#5abde9"/></linearGradient><linearGradient id="handVolume" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#56bfe9" stop-opacity=".04"/><stop offset="48%" stop-color="#9bdfff" stop-opacity=".42"/><stop offset="70%" stop-color="#f38bc4" stop-opacity=".3"/><stop offset="100%" stop-color="#5bc9f5" stop-opacity=".03"/></linearGradient><filter id="handBloom" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="10"/></filter></defs>
+<svg class="cinema-hands" viewBox="0 0 900 600" aria-hidden="true">
+<defs><filter id="lineGlow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>
 <g class="cinema-left">
-<path class="cinema-volume" d="M-35 382 C70 382 153 384 218 374 C257 368 286 348 311 319 C333 293 352 264 369 239 C380 223 398 219 410 230 C422 241 416 258 406 274 C390 300 371 324 354 346 C382 322 414 289 440 266 C454 254 473 256 481 270 C489 285 478 301 465 315 C442 340 414 365 389 385 C421 364 450 341 478 326 C495 317 512 324 515 340 C518 356 502 370 486 383 C457 406 429 426 402 443 C431 431 457 417 480 411 C498 406 511 418 505 435 C500 451 480 461 462 470 C401 500 334 514 258 512 C145 509 54 490 -35 466 Z"/>
-<path class="cinema-thread" d="M-35 382 C70 382 153 384 218 374 C257 368 286 348 311 319 C333 293 352 264 369 239 C380 223 398 219 410 230 C422 241 416 258 406 274 C390 300 371 324 354 346 C382 322 414 289 440 266 C454 254 473 256 481 270 C489 285 478 301 465 315 C442 340 414 365 389 385 C421 364 450 341 478 326 C495 317 512 324 515 340 C518 356 502 370 486 383 C457 406 429 426 402 443 C431 431 457 417 480 411 C498 406 511 418 505 435 C500 451 480 461 462 470 C401 500 334 514 258 512 C145 509 54 490 -35 466 Z"/>
-<path class="finger-detail" d="M310 318 C344 292 373 258 397 231 M353 346 C391 315 426 282 463 260 M389 385 C424 357 463 332 498 319 M402 443 C435 423 468 404 493 397"/>
-<path class="palm-crease" d="M276 410 C322 391 361 397 399 421 M302 454 C345 438 379 447 411 464 M328 483 C361 472 393 479 423 488"/>
+ <path class="cinema-thread" d="M150 610 C147 565 137 520 126 481 C112 434 91 392 72 350 C58 319 51 292 59 274 C67 255 87 250 103 263 C122 279 135 313 151 343 L139 238 C134 195 136 153 153 139 C169 126 190 135 197 158 C204 180 208 234 214 285 L207 173 C204 131 210 91 229 79 C248 67 269 81 274 107 C279 132 278 204 281 274 L289 158 C292 119 306 88 327 84 C349 80 365 98 365 125 C365 151 354 224 347 290 L365 213 C374 177 393 154 414 160 C435 166 441 189 434 216 C422 267 397 338 383 386 C369 434 361 476 357 520 C354 554 356 583 360 610"/>
 </g>
-<g class="cinema-right">
-<path class="cinema-volume" d="M935 382 C830 382 747 384 682 374 C643 368 614 348 589 319 C567 293 548 264 531 239 C520 223 502 219 490 230 C478 241 484 258 494 274 C510 300 529 324 546 346 C518 322 486 289 460 266 C446 254 427 256 419 270 C411 285 422 301 435 315 C458 340 486 365 511 385 C479 364 450 341 422 326 C405 317 388 324 385 340 C382 356 398 370 414 383 C443 406 471 426 498 443 C469 431 443 417 420 411 C402 406 389 418 395 435 C400 451 420 461 438 470 C499 500 566 514 642 512 C755 509 846 490 935 466 Z"/>
-<path class="cinema-thread" d="M935 382 C830 382 747 384 682 374 C643 368 614 348 589 319 C567 293 548 264 531 239 C520 223 502 219 490 230 C478 241 484 258 494 274 C510 300 529 324 546 346 C518 322 486 289 460 266 C446 254 427 256 419 270 C411 285 422 301 435 315 C458 340 486 365 511 385 C479 364 450 341 422 326 C405 317 388 324 385 340 C382 356 398 370 414 383 C443 406 471 426 498 443 C469 431 443 417 420 411 C402 406 389 418 395 435 C400 451 420 461 438 470 C499 500 566 514 642 512 C755 509 846 490 935 466 Z"/>
-<path class="finger-detail" d="M590 318 C556 292 527 258 503 231 M547 346 C509 315 474 282 437 260 M511 385 C476 357 437 332 402 319 M498 443 C465 423 432 404 407 397"/>
-<path class="palm-crease" d="M624 410 C578 391 539 397 501 421 M598 454 C555 438 521 447 489 464 M572 483 C539 472 507 479 477 488"/>
+<g class="cinema-right" transform="translate(900 0) scale(-1 1)">
+ <path class="cinema-thread" d="M150 610 C147 565 137 520 126 481 C112 434 91 392 72 350 C58 319 51 292 59 274 C67 255 87 250 103 263 C122 279 135 313 151 343 L139 238 C134 195 136 153 153 139 C169 126 190 135 197 158 C204 180 208 234 214 285 L207 173 C204 131 210 91 229 79 C248 67 269 81 274 107 C279 132 278 204 281 274 L289 158 C292 119 306 88 327 84 C349 80 365 98 365 125 C365 151 354 224 347 290 L365 213 C374 177 393 154 414 160 C435 166 441 189 434 216 C422 267 397 338 383 386 C369 434 361 476 357 520 C354 554 356 583 360 610"/>
 </g>
-
+<g class="cinema-weave" fill="none">
+ <path d="M402 222 C421 205 438 207 451 229 C466 252 480 259 499 244"/>
+ <path d="M402 255 C422 271 438 267 452 244 C466 220 481 214 499 229"/>
+ <path d="M405 292 C424 277 440 282 453 304 C466 325 482 332 500 316"/>
+ <path d="M405 324 C424 340 440 334 453 313 C466 291 482 286 500 302"/>
+</g>
 </svg>
 <div class="cinema-found">НАЙДЕН</div>
 
