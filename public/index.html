@@ -910,9 +910,10 @@ function handSvgMarkup(extraClass=""){
 }
 function drawHand(el,field,clickable=false){
  const twoSided=settings.mode==="HARD"||settings.mode==="INFINITY";
- el.classList.toggle("back-side",twoSided&&side==="back");
+ const visibleSide=clickable?opponentSide:side;
+ el.classList.toggle("back-side",twoSided&&visibleSide==="back");
  el.innerHTML=handSvgMarkup();
- field.filter(p=>!twoSided||p.side===side).forEach(p=>{
+ field.filter(p=>!twoSided||p.side===visibleSide).forEach(p=>{
   const b=document.createElement(clickable?"button":"span");
   b.className="num"+(found.has(p.n)?" found":"");
   b.textContent=p.n;b.style.left=(p.x*100)+"%";b.style.top=(p.y*100)+"%";
