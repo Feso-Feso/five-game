@@ -86,7 +86,7 @@ function applyLanguage(){
  const t=translations[$("language").value]||translations.ru;
  $("rulesToggle").textContent=t.rules;$("themeToggle").textContent=t.theme;
  $("chatInput").placeholder=t.chat;
- if(!musicTracks.length)$("trackName").textContent=t.radio;
+ if(typeof musicTracks!=="undefined"&&!musicTracks.length)$("trackName").textContent=t.radio;
  const mini=document.querySelector(".mini-title span");if(mini)mini.textContent=t.opponent;
 }
 $("language").onchange=applyLanguage;applyLanguage();
@@ -95,6 +95,7 @@ document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>{const p=pale
 $("themeToggle").onclick=()=> $("themePanel").classList.toggle("hidden");
 $("rulesToggle").onclick=()=> $("rulesPanel").classList.toggle("hidden");
 let musicTracks=[],musicIndex=0;
+applyLanguage();
 $("musicFiles").onchange=()=>{musicTracks=Array.from($("musicFiles").files||[]);musicIndex=0;playTrack();};
 function playTrack(){if(!musicTracks.length)return;const f=musicTracks[musicIndex];$("radioAudio").src=URL.createObjectURL(f);$("trackName").textContent=f.name;$("radioAudio").play().catch(()=>{});$("trackPlay").textContent="Ⅱ";}
 $("trackPlay").onclick=()=>{if(!$("radioAudio").src){if(musicTracks.length)playTrack();return;}if($("radioAudio").paused){$("radioAudio").play();$("trackPlay").textContent="Ⅱ";}else{$("radioAudio").pause();$("trackPlay").textContent="▶";}};
@@ -102,8 +103,8 @@ $("trackPrev").onclick=()=>{if(!musicTracks.length)return;musicIndex=(musicIndex
 $("trackNext").onclick=()=>{if(!musicTracks.length)return;musicIndex=(musicIndex+1)%musicTracks.length;playTrack();};
 $("radioAudio").onended=()=>{if(musicTracks.length){musicIndex=(musicIndex+1)%musicTracks.length;playTrack();}};
 function makeDraggable(board,field){board.querySelectorAll(".num").forEach((el,i)=>{el.classList.add("manual");el.onpointerdown=e=>{if(settings.placement==="AUTO")return;e.preventDefault();el.setPointerCapture(e.pointerId);const move=ev=>{const r=board.getBoundingClientRect();field[i].x=Math.max(.04,Math.min(.96,(ev.clientX-r.left)/r.width));field[i].y=Math.max(.04,Math.min(.96,(ev.clientY-r.top)/r.height));el.style.left=(field[i].x*100)+"%";el.style.top=(field[i].y*100)+"%";};const up=()=>{el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);socket.emit("field:submit",field);};el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);};});}
-const originalPrepare=$("prepare").onclick;
-$("prepare").onclick=()=>{settings.placement=$("autoPlace").checked?"AUTO":"MANUAL";originalPrepare();if(settings.placement==="MANUAL")makeDraggable($("ownBoard"),ownField);};
+const prepareButtonHandler=()=>{settings.placement=$("autoPlace").checked?"AUTO":"MANUAL";ownField=generateField();drawHand($("ownBoard"),ownField);show("fieldPreview");socket.emit("field:submit",ownField);status("Поле готово. Дождись второго игрока и нажми READY.");if(settings.placement==="MANUAL")makeDraggable($("ownBoard"),ownField);};
+$("prepare").onclick=prepareButtonHandler;
 $("reshuffle").onclick=()=>{$("prepare").click();};
 const originalStartHandler=null;
 function drawMini(){if(!ownField.length)return;const mini=$("miniBoard");mini.innerHTML="";const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","hand-outline");svg.setAttribute("viewBox","0 0 300 390");svg.innerHTML='<path d="M92 355 Q55 345 54 305 L43 230 Q38 207 52 201 Q67 195 74 220 L91 272 L81 91 Q80 66 96 65 Q113 64 115 89 L121 220 L127 44 Q128 19 145 20 Q164 21 163 47 L163 213 L176 65 Q178 42 195 45 Q213 48 210 72 L201 225 L221 117 Q226 94 242 101 Q258 108 250 133 L233 264 Q226 333 183 356 Z" fill="none" stroke="#f4f4f4" stroke-width="2"/>';mini.appendChild(svg);ownField.forEach(p=>{const n=document.createElement("span");n.className="num"+(p.n<=opponentFound?" found":"");n.textContent=p.n;n.style.left=(p.x*100)+"%";n.style.top=(p.y*100)+"%";mini.appendChild(n);});$("opponentMiniCount").textContent=opponentFound;$("miniProgress").textContent=opponentFound+" / "+count()+" "+(translations[$("language").value].found); }
