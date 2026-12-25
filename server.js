@@ -41,9 +41,13 @@ function startMatch(room) {
     room.phase = "playing";
     room.startedAt = Date.now();
     room.players.forEach(p => p.startedAt = room.startedAt);
-    io.to(room.code).emit("match:start", {
-      settings: room.settings,
-      opponentField: room.players.map(p => p.field)
+    room.players.forEach(player => {
+      const opponent = room.players.find(other => other.id !== player.id);
+      io.to(player.id).emit("match:start", {
+        settings: room.settings,
+        opponentField: opponent.field,
+        ownField: player.field
+      });
     });
     if (room.settings.mode === "INFINITY") {
       room.timer = setTimeout(() => finishMatch(room, "time"), room.settings.duration * 60000);
@@ -105,7 +109,9 @@ io.on("connection", socket => {
     const expected = room.settings.mode === "INFINITY" ? (p.found % 100) + 1 : p.found + 1;
     if (Number(n) !== expected) { p.errors++; socket.emit("number:wrong", { expected }); return; }
     p.found++;
-    socket.emit("number:correct", { found: p.found, next: room.settings.mode === "INFINITY" ? (p.found % 100) + 1 : p.found + 1 });
+    const nextNumber = room.settings.mode === "INFINITY" ? (p.found % 100) + 1 : p.found + 1;
+    socket.emit("number:correct", { found: p.found, next: nextNumber });
+    socket.to(room.code).emit("opponent:progress", { found: p.found, next: nextNumber });
     const target = room.settings.mode === "INFINITY" ? Infinity : max;
     if (p.found >= target) {
       p.finishedAt = Date.now();
@@ -114,6 +120,23 @@ io.on("connection", socket => {
     }
   });
   socket.on("player:side", side => socket.to(socket.data.roomCode || "").emit("opponent:side", side === "back" ? "back" : "palm"));
+  socket.on("chat:message", ({ text } = {}) => {
+    const room = rooms.get(socket.data.roomCode);
+    const player = room && getPlayer(room, socket.id);
+    const message = String(text || "").trim().slice(0, 500);
+    if (!room || !player || !message) return;
+    io.to(room.code).emit("chat:message", { name: player.name, text: message, at: Date.now() });
+  });
+  socket.on("voice:note", blob => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || !blob || (blob.byteLength || blob.length || 0) > 12 * 1024 * 1024) return;
+    socket.to(room.code).emit("voice:note", blob);
+  });
+  socket.on("rtc:signal", signal => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || !signal || typeof signal !== "object") return;
+    socket.to(room.code).emit("rtc:signal", signal);
+  });
   socket.on("disconnect", () => {
     const room = rooms.get(socket.data.roomCode); if (!room) return;
     room.players = room.players.filter(p => p.id !== socket.id);
