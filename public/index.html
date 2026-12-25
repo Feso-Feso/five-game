@@ -708,7 +708,7 @@ function beginMatchedSequence(code){
  matchFound=true;searching=false;clearTimeout(searchRetryTimer);
  $("findOpponent").disabled=false;$("createRoom").disabled=false;hide("cancelSearch");
  clearTimeout(cinemaTimer);
- const scene=resetCinema(false);scene.classList.remove("hidden");scene.style.display="grid";scene.style.opacity="1";
+ const scene=resetCinema(false);scene.classList.remove("hidden");scene.classList.add("matched");scene.style.display="grid";scene.style.opacity="1";
  $("searchStatus").textContent=tr("foundStatus");
  playMatchCinema(scene);
 }
