@@ -756,7 +756,7 @@ $("trackPlay").onclick=()=>{if(!$("radioAudio").src){if(musicTracks.length)playT
 $("trackPrev").onclick=()=>{if(!musicTracks.length)return;musicIndex=(musicIndex-1+musicTracks.length)%musicTracks.length;playTrack();};
 $("trackNext").onclick=()=>{if(!musicTracks.length)return;musicIndex=(musicIndex+1)%musicTracks.length;playTrack();};
 $("radioAudio").onended=()=>{if(musicTracks.length){musicIndex=(musicIndex+1)%musicTracks.length;playTrack();}};
-function makeDraggable(board,field){board.querySelectorAll(".num").forEach((el,i)=>{el.classList.add("manual");el.onpointerdown=e=>{if(settings.placement==="AUTO")return;e.preventDefault();el.setPointerCapture(e.pointerId);const move=ev=>{const r=board.getBoundingClientRect(),nx=Math.max(.04,Math.min(.96,(ev.clientX-r.left)/r.width)),ny=Math.max(.04,Math.min(.96,(ev.clientY-r.top)/r.height));if(!insideHand(nx*400,ny*560,20))return;field[i].x=nx;field[i].y=ny;el.style.left=(nx*100)+"%";el.style.top=(ny*100)+"%";};const up=()=>{el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);socket.emit("field:submit",field);};el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);};});}
+function makeDraggable(board,field){board.querySelectorAll(".num").forEach((el,i)=>{el.classList.add("manual");el.onpointerdown=e=>{if(settings.placement==="AUTO")return;e.preventDefault();el.setPointerCapture(e.pointerId);const move=ev=>{const r=board.getBoundingClientRect(),nx=Math.max(.04,Math.min(.96,(ev.clientX-r.left)/r.width)),ny=Math.max(.04,Math.min(.96,(ev.clientY-r.top)/r.height));if(!insideHand(nx*400,ny*560,12))return;field[i].x=nx;field[i].y=ny;el.style.left=(nx*100)+"%";el.style.top=(ny*100)+"%";};const up=()=>{el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);socket.emit("field:submit",field);};el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);};});}
 const prepareButtonHandler=()=>{settings.placement=$("autoPlace").checked?"AUTO":"MANUAL";ownField=generateField();drawHand($("ownBoard"),ownField);show("fieldPreview");socket.emit("field:submit",ownField);status(tr("prepareStatus"));if(settings.placement==="MANUAL")makeDraggable($("ownBoard"),ownField);};
 $("prepare").onclick=prepareButtonHandler;
 $("reshuffle").onclick=()=>{$("prepare").click();};
@@ -882,14 +882,14 @@ async function copyRoomCode(){
 $("copyCode").onclick=copyRoomCode;
 const HAND_POLYGON=[[145,548],[128,463],[99,391],[49,337],[34,319],[37,300],[51,289],[64,279],[79,286],[94,300],[125,330],[119,167],[118,143],[129,130],[146,131],[163,132],[170,145],[171,168],[178,291],[181,78],[182,53],[195,39],[213,40],[232,41],[241,55],[241,80],[240,290],[251,104],[253,79],[267,67],[284,69],[303,71],[311,87],[308,111],[296,306],[316,167],[320,144],[335,135],[351,141],[369,147],[374,164],[368,188],[342,343],[334,393],[316,431],[292,462],[272,489],[265,521],[262,548]];
 function pointSegmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/len)):0;return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));}
-function insideHand(x,y,margin=18){let inside=false,min=Infinity;for(let i=0,j=HAND_POLYGON.length-1;i<HAND_POLYGON.length;j=i++){const a=HAND_POLYGON[i],b=HAND_POLYGON[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside;min=Math.min(min,pointSegmentDistance(x,y,a[0],a[1],b[0],b[1]));}return inside&&min>=margin;}
+function insideHand(x,y,margin=12){let inside=false,min=Infinity;for(let i=0,j=HAND_POLYGON.length-1;i<HAND_POLYGON.length;j=i++){const a=HAND_POLYGON[i],b=HAND_POLYGON[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside;min=Math.min(min,pointSegmentDistance(x,y,a[0],a[1],b[0],b[1]));}return inside&&min>=margin;}
 function generateField(){
  const n=count(),pts=[],minGap=n>=100?20:31;
  for(let i=1;i<=n;i++){
   let p=null,tries=0;
   while(tries++<1600){
    const x=42+Math.random()*326,y=55+Math.random()*475;
-   if(!insideHand(x,y,20))continue;
+   if(!insideHand(x,y,12))continue;
    if(pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*560-y)<minGap))continue;
    p={n:i,x:x/400,y:y/560,...(n>=100?{side:i<=50?"palm":"back"}:{})};break;
   }
