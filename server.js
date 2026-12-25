@@ -10,6 +10,7 @@ app.use(express.static("public"));
 app.get("/healthz", (_req, res) => res.json({ ok: true, service: "five-game" }));
 
 const rooms = new Map();
+const matchmakingQueue = [];
 const MODES = { LIGHT: 30, STRONG: 50, HARD: 100, INFINITY: 100 };
 const code = () => String(crypto.randomInt(0, 1000000)).padStart(6, "0");
 const cleanSettings = (s = {}) => ({
@@ -35,7 +36,16 @@ function startMatch(room) {
   room.phase = "countdown";
   room.players.forEach(p => { p.found = 0; p.errors = 0; p.startedAt = null; p.finishedAt = null; p.side = "palm"; });
   emitRoom(room);
-  io.to(room.code).emit("match:countdown", { seconds: 3 });
+  let remaining = 5;
+  io.to(room.code).emit("match:countdown", { seconds: remaining });
+  const countdown = setInterval(() => {
+    remaining--;
+    if (remaining > 0) io.to(room.code).emit("match:countdown", { seconds: remaining });
+    else {
+      clearInterval(countdown);
+      io.to(room.code).emit("match:pleasant");
+    }
+  }, 1000);
   setTimeout(() => {
     if (!rooms.has(room.code) || room.phase !== "countdown") return;
     room.phase = "playing";
@@ -53,7 +63,7 @@ function startMatch(room) {
       room.timer = setTimeout(() => finishMatch(room, "time"), room.settings.duration * 60000);
     }
     emitRoom(room);
-  }, 3000);
+  }, 6000);
 }
 function finishMatch(room, reason) {
   if (!room || room.phase !== "playing") return;
@@ -67,7 +77,36 @@ function finishMatch(room, reason) {
   emitRoom(room);
 }
 io.on("connection", socket => {
-  socket.on("room:create", ({ name, settings } = {}) => {
+  socket.on("match:find", ({ name } = {}) => {
+    const cleanName = String(name || "Игрок").slice(0,20);
+    const queuedIndex = matchmakingQueue.findIndex(x => x.id !== socket.id && x.connected);
+    if (queuedIndex < 0) {
+      if (!matchmakingQueue.some(x => x.id === socket.id)) matchmakingQueue.push({id:socket.id,name:cleanName,connected:true});
+      socket.emit("match:searching");
+      return;
+    }
+    const waiting = matchmakingQueue.splice(queuedIndex,1)[0];
+    const roomCode = code();
+    const settings = cleanSettings({mode:"LIGHT",placement:"AUTO"});
+    const room = {code:roomCode,settings,phase:"lobby",players:[
+      {id:waiting.id,name:waiting.name,ready:false,field:null,found:0,errors:0},
+      {id:socket.id,name:cleanName,ready:false,field:null,found:0,errors:0}
+    ]};
+    rooms.set(roomCode,room);
+    for (const id of [waiting.id,socket.id]) {
+      const peer = io.sockets.sockets.get(id);
+      if (peer) {peer.join(roomCode);peer.data.roomCode=roomCode;}
+    }
+    io.to(waiting.id).emit("room:created",{code:roomCode,settings});
+    io.to(socket.id).emit("room:joined",{code:roomCode,settings});
+    io.to(roomCode).emit("match:found",{code:roomCode});
+    emitRoom(room);
+  });
+  socket.on("match:cancel", () => {
+    const i=matchmakingQueue.findIndex(x=>x.id===socket.id);
+    if(i>=0) matchmakingQueue.splice(i,1);
+  });
+  socket.on("room:create", ({ name, settings } = {}) {
     let roomCode; do { roomCode = code(); } while (rooms.has(roomCode));
     const room = { code: roomCode, settings: cleanSettings(settings), phase: "lobby", players: [] };
     room.players.push({ id: socket.id, name: String(name || "Player 1").slice(0, 20), ready: false, field: null, found: 0, errors: 0 });
@@ -138,6 +177,7 @@ io.on("connection", socket => {
     socket.to(room.code).emit("rtc:signal", signal);
   });
   socket.on("disconnect", () => {
+    const qi=matchmakingQueue.findIndex(x=>x.id===socket.id); if(qi>=0) matchmakingQueue.splice(qi,1);
     const room = rooms.get(socket.data.roomCode); if (!room) return;
     room.players = room.players.filter(p => p.id !== socket.id);
     if (!room.players.length) { if (room.timer) clearTimeout(room.timer); rooms.delete(room.code); }
