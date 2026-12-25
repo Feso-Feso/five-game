@@ -147,7 +147,16 @@ function sendMatchSearch(){
     if(result.status==="matched")$("searchStatus").textContent="Пара найдена. Код комнаты: "+result.code;
   });
 }
-socket.on("connect",()=>{if(searching)sendMatchSearch();});
+let pendingRoomCreate=false;
+function requestRoomCreate(){
+ if(!socket.connected){pendingRoomCreate=true;$("searchStatus").textContent="Подключаемся к серверу для создания комнаты…";socket.connect();return;}
+ pendingRoomCreate=false;isHost=true;
+ $("searchStatus").textContent="Создаём комнату…";
+ socket.timeout(10000).emit("room:create",{name:$("playerName").value||"Игрок",settings},(err,result)=>{
+   if(err||!result?.ok)$("searchStatus").textContent="Сервер не подтвердил создание комнаты. Повтори попытку.";
+ });
+}
+socket.on("connect",()=>{if(searching)sendMatchSearch();if(pendingRoomCreate)requestRoomCreate();});
 socket.on("connect_error",()=>{if(searching)$("searchStatus").textContent="Подключаемся к серверу…";});
 socket.on("disconnect",()=>{if(searching){searchSentSocketId=null;$("searchStatus").textContent="Связь прервалась. Повторное подключение…";}});
 $("findOpponent").onclick=()=>{
@@ -162,9 +171,7 @@ $("createRoom").onclick=()=>{
   if(searching){socket.emit("match:cancel");searching=false;}
   $("findOpponent").disabled=false;$("createRoom").disabled=false;hide("cancelSearch");
   $("searchCinematic").classList.add("hidden");
-  if(!socket.connected){$("searchStatus").textContent="Нет связи с сервером. Подожди подключения.";return;}
-  isHost=true;socket.timeout(10000).emit("room:create",{name:$("playerName").value||"Игрок",settings},(err,result)=>{if(err||!result?.ok)$("searchStatus").textContent="Сервер не подтвердил создание комнаты. Попробуй ещё раз.";});
-  $("searchStatus").textContent="Создаём комнату…";
+  requestRoomCreate();
 };
 $("cancelSearch").onclick=()=>{
   searching=false;matchFound=false;searchSentSocketId=null;
