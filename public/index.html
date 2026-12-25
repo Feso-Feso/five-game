@@ -46,7 +46,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 @media(max-width:480px){.mini-screen{width:112px;left:5px;top:5px;padding:6px}.game .board{margin-top:24px}.game .target{padding-top:4px}.radio{gap:7px}.radio input[type=file]{max-width:110px}}
 
 .signature{margin:28px auto 0;width:min(100%,347px);height:66px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#a6a6a6;background-color:#080909;background-image:linear-gradient(rgba(180,180,180,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(180,180,180,.09) 1px,transparent 1px);background-size:9px 9px;border:1px solid #252525;box-shadow:inset 0 0 18px #000;font-family:Arial,sans-serif;letter-spacing:.08em}.signature span{font-size:14px;white-space:nowrap}.signature .sig-mark{font-size:18px;line-height:16px;color:#888}.signature strong{font-size:20px;font-weight:400;line-height:18px}.signature sup{font-size:8px;vertical-align:top}
-.search-cinematic{position:fixed;inset:0;z-index:100;background:#030303;display:grid;place-items:center;overflow:hidden;isolation:isolate}.search-cinematic.hidden{display:none!important}.cinema-hands{position:absolute;width:min(100vw,900px);height:auto;overflow:visible}.cinema-hands path{fill:none;stroke:#d9b994;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1900;stroke-dashoffset:1900;filter:drop-shadow(0 0 4px #d8b38b);}.hand-left{animation:drawLeft 3.2s ease-out forwards,linkLeft 2.2s ease-in 3.1s forwards}.hand-right{animation:drawRight 3.2s ease-out forwards,linkRight 2.2s ease-in 3.1s forwards}.bond{stroke:#f6d9b4!important;stroke-width:2.5!important;opacity:0;filter:drop-shadow(0 0 15px #f4cda0)!important;animation:bondGlow 2.3s ease-in 3.3s forwards}.cinema-flare{position:absolute;width:25vw;height:25vw;border-radius:50%;background:#ffe5c4;filter:blur(75px);opacity:0;animation:flare 2.5s ease-in 4s forwards}.cinema-dust{position:absolute;inset:0;opacity:0;background-image:radial-gradient(1px 1px at 12% 23%,#f8dfc2 50%,transparent 100%),radial-gradient(1px 1px at 75% 62%,#f8dfc2 50%,transparent 100%),radial-gradient(2px 2px at 48% 18%,#fff0dd 50%,transparent 100%),radial-gradient(1px 1px at 88% 35%,#f8dfc2 50%,transparent 100%);background-size:173px 151px,211px 187px,127px 139px,193px 173px;animation:dustIn 3s ease 5.2s forwards}.cinema-found,.cinema-brand{position:absolute;color:#f5e6d6;letter-spacing:.45em;font-size:clamp(22px,6vw,42px);opacity:0;text-shadow:0 0 20px #e6c6a4}.cinema-found{animation:foundIn .8s ease 4.7s forwards,fadeWord .6s ease 6.1s forwards}.cinema-brand{font-weight:800;letter-spacing:.32em;animation:brandIn 1.2s ease 6.5s forwards}.search-cinematic.done .cinema-hands{animation:fadeHands 1s ease 6s forwards}.search-cinematic.done .cinema-dust{animation:dustIn 3s ease 5.2s forwards}
+.search-cinematic{position:fixed;inset:0;z-index:100;background:#030303;display:grid;place-items:center;overflow:hidden;isolation:isolate}.search-cinematic.hidden{display:none!important}.cinema-hands{position:absolute;width:min(100vw,900px);height:auto;overflow:visible}.cinema-hands path{fill:none;stroke:#d9b994;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1900;stroke-dashoffset:1900;filter:drop-shadow(0 0 4px #d8b38b);}.hand-left{animation:drawLeft 3.2s ease-out forwards,linkLeft 2.2s ease-in 3.1s forwards}.hand-right{animation:drawRight 3.2s ease-out forwards,linkRight 2.2s ease-in 3.1s forwards}.bond{stroke:#f6d9b4!important;stroke-width:2.5!important;opacity:0;filter:drop-shadow(0 0 15px #f4cda0)!important;animation:bondGlow 2.3s ease-in 3.3s forwards}.cinema-flare{position:absolute;width:25vw;height:25vw;border-radius:50%;background:#ffe5c4;filter:blur(75px);opacity:0;animation:flare 2.5s ease-in 4s forwards}.cinema-dust{position:absolute;inset:0;opacity:0;background-image:radial-gradient(1px 1px at 12% 23%,#f8dfc2 50%,transparent 100%),radial-gradient(1px 1px at 75% 62%,#f8dfc2 50%,transparent 100%),radial-gradient(2px 2px at 48% 18%,#fff0dd 50%,transparent 100%),radial-gradient(1px 1px at 88% 35%,#f8dfc2 50%,transparent 100%);background-size:173px 151px,211px 187px,127px 139px,193px 173px;animation:dustIn 3s ease 5.2s forwards}.cinema-wait{position:absolute;bottom:12vh;color:#d9b994;font-size:11px;letter-spacing:.35em;opacity:.8;text-shadow:0 0 12px #d8b38b;animation:waitPulse 1.8s ease-in-out infinite}.search-cinematic.matched .cinema-wait{display:none}@keyframes waitPulse{50%{opacity:.3}}.cinema-found,.cinema-brand{position:absolute;color:#f5e6d6;letter-spacing:.45em;font-size:clamp(22px,6vw,42px);opacity:0;text-shadow:0 0 20px #e6c6a4}.cinema-found{animation:foundIn .8s ease 4.7s forwards,fadeWord .6s ease 6.1s forwards}.cinema-brand{font-weight:800;letter-spacing:.32em;animation:brandIn 1.2s ease 6.5s forwards}.search-cinematic.done .cinema-hands{animation:fadeHands 1s ease 6s forwards}.search-cinematic.done .cinema-dust{animation:dustIn 3s ease 5.2s forwards}
 @keyframes drawLeft{to{stroke-dashoffset:0}}@keyframes drawRight{to{stroke-dashoffset:0}}@keyframes linkLeft{to{transform:translateX(65px) scale(.92);transform-origin:center}}@keyframes linkRight{to{transform:translateX(-65px) scale(.92);transform-origin:center}}@keyframes bondGlow{0%{opacity:0}50%{opacity:1;stroke-width:5}100%{opacity:.9;stroke-width:2}}@keyframes flare{0%{opacity:0;transform:scale(.1)}55%{opacity:.95;transform:scale(2.4)}100%{opacity:.25;transform:scale(4)}}@keyframes dustIn{to{opacity:.8}}@keyframes foundIn{to{opacity:1}}@keyframes fadeWord{to{opacity:0}}@keyframes brandIn{to{opacity:1}}@keyframes fadeHands{to{opacity:0;transform:scale(.25)}} 
 </style></head><body><div id="searchCinematic" class="search-cinematic hidden" aria-live="polite">
 <svg class="cinema-hands" viewBox="0 0 900 520" aria-hidden="true">
@@ -54,7 +54,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <g class="hand-left" filter="url(#warmGlow)"><path d="M-40 370 C45 320 95 235 135 120 C145 92 169 91 179 119 L160 245 L220 58 C230 29 258 38 257 68 L220 252 L294 82 C307 53 334 65 326 95 L267 273 L347 147 C365 119 390 137 376 166 L302 310 C275 370 227 414 155 438 Z"/></g>
 <g class="hand-right" filter="url(#warmGlow)"><path d="M940 370 C855 320 805 235 765 120 C755 92 731 91 721 119 L740 245 L680 58 C670 29 642 38 643 68 L680 252 L606 82 C593 53 566 65 574 95 L633 273 L553 147 C535 119 510 137 524 166 L598 310 C625 370 673 414 745 438 Z"/></g>
 <path class="bond" d="M410 282 Q450 245 490 282 Q450 320 410 282"/></svg>
-<div class="cinema-flare"></div><div class="cinema-dust"></div><div class="cinema-found">НАЙДЕН</div><div class="cinema-brand">FIVE</div></div><main class="wrap"><div class="intro" id="intro"><svg viewBox="0 0 440 250"><path d="M22 170 C50 130 62 60 90 45 C106 36 115 56 108 80 L94 125 L125 35 C135 12 156 23 151 49 L132 126 L175 28 C187 7 205 23 196 48 L164 135 L215 56 C230 35 246 49 235 72 L195 153 C179 189 144 208 104 213 Z"/><path d="M418 170 C390 130 378 60 350 45 C334 36 325 56 332 80 L346 125 L315 35 C305 12 284 23 289 49 L308 126 L265 28 C253 7 235 23 244 48 L276 135 L225 56 C210 35 194 49 205 72 L245 153 C261 189 296 208 336 213 Z"/><path class="pulse" d="M206 150 Q220 132 234 150"/></svg><b>FIVE</b></div><header><div class="brand">FIVE</div><div class="tag">TWO MINDS. ONE CONNECTION.</div></header><div class="toptools">
+<div class="cinema-flare"></div><div class="cinema-dust"></div><div class="cinema-found">НАЙДЕН</div><div class="cinema-brand">FIVE</div><div class="cinema-wait" id="cinemaWait">ПОИСК СОПЕРНИКА</div></div><main class="wrap"><div class="intro" id="intro"><svg viewBox="0 0 440 250"><path d="M22 170 C50 130 62 60 90 45 C106 36 115 56 108 80 L94 125 L125 35 C135 12 156 23 151 49 L132 126 L175 28 C187 7 205 23 196 48 L164 135 L215 56 C230 35 246 49 235 72 L195 153 C179 189 144 208 104 213 Z"/><path d="M418 170 C390 130 378 60 350 45 C334 36 325 56 332 80 L346 125 L315 35 C305 12 284 23 289 49 L308 126 L265 28 C253 7 235 23 244 48 L276 135 L225 56 C210 35 194 49 205 72 L245 153 C261 189 296 208 336 213 Z"/><path class="pulse" d="M206 150 Q220 132 234 150"/></svg><b>FIVE</b></div><header><div class="brand">FIVE</div><div class="tag">TWO MINDS. ONE CONNECTION.</div></header><div class="toptools">
 <select id="language" aria-label="Язык"><option value="ru">🇷🇺 Русский</option><option value="en">🇬🇧 English</option><option value="de">🇩🇪 Deutsch</option><option value="fr">🇫🇷 Français</option><option value="es">🇪🇸 Español</option><option value="it">🇮🇹 Italiano</option><option value="ko">🇰🇷 한국어</option><option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 中文</option></select>
 <button id="themeToggle" class="tiny-control">◐ Оформление</button>
 <button id="rulesToggle" class="tiny-control">Правила</button></div>
@@ -119,7 +119,38 @@ $("walkie").onpointerdown=e=>{e.preventDefault();beginWalkie();};$("walkie").onp
 socket.on("rtc:signal",async m=>{try{const pc=await getRtc();if(m.description){await pc.setRemoteDescription(m.description);if(m.description.type==="offer"){if(!localStream)localStream=await navigator.mediaDevices.getUserMedia({audio:true});localStream.getAudioTracks().forEach(t=>{t.enabled=false;pc.addTrack(t,localStream);});const answer=await pc.createAnswer();await pc.setLocalDescription(answer);socket.emit("rtc:signal",{description:pc.localDescription});}}else if(m.candidate)await pc.addIceCandidate(m.candidate);}catch(e){$("voiceStatus").textContent="Не удалось установить голосовую связь.";}});const show=id=>$(id).classList.remove("hidden");const hide=id=>$(id).classList.add("hidden");const status=(s)=>$("lobbyStatus").textContent=s;const count=()=>settings.mode==="LIGHT"?30:settings.mode==="STRONG"?50:100;
 function enterRoom(code){roomCode=code;$("roomCode").textContent=code;hide("home");show("lobby");}
 $("showJoin").onclick=()=>show("joinBox");
-$("findOpponent").onclick=()=>{ $("findOpponent").disabled=true;show("cancelSearch");$("searchStatus").textContent="Ищем соперника…";socket.emit("match:find",{name:$("playerName").value||"Игрок"});};$("cancelSearch").onclick=()=>{socket.emit("match:cancel");$("findOpponent").disabled=false;hide("cancelSearch");$("searchStatus").textContent="Поиск отменён.";};
+let searching=false,matchFound=false,searchSentSocketId=null,cinemaTimer=null;
+function resetCinema(found=false){
+  const old=$("searchCinematic"),fresh=old.cloneNode(true);old.replaceWith(fresh);
+  fresh.classList.remove("hidden","done","matched");
+  if(found)fresh.classList.add("done","matched");
+  $("cinemaWait").textContent=found?"СОПЕРНИК НАЙДЕН":"ПОИСК СОПЕРНИКА";
+  return fresh;
+}
+function sendMatchSearch(){
+  if(!searching||!socket.connected||searchSentSocketId===socket.id)return;
+  searchSentSocketId=socket.id;
+  socket.emit("match:find",{name:$("playerName").value||"Игрок"});
+  $("searchStatus").textContent="Ищем соперника по сети…";
+}
+socket.on("connect",()=>{if(searching)sendMatchSearch();});
+socket.on("connect_error",()=>{if(searching)$("searchStatus").textContent="Подключаемся к серверу…";});
+socket.on("disconnect",()=>{if(searching){searchSentSocketId=null;$("searchStatus").textContent="Связь прервалась. Повторное подключение…";}});
+$("findOpponent").onclick=()=>{
+  if(searching)return;
+  searching=true;matchFound=false;searchSentSocketId=null;
+  $("findOpponent").disabled=true;show("cancelSearch");
+  $("searchStatus").textContent="Подключаемся и ищем соперника…";
+  resetCinema(false);
+  sendMatchSearch();
+};
+$("cancelSearch").onclick=()=>{
+  searching=false;matchFound=false;searchSentSocketId=null;
+  socket.emit("match:cancel");
+  $("searchCinematic").classList.add("hidden");
+  $("findOpponent").disabled=false;hide("cancelSearch");
+  $("searchStatus").textContent="Поиск отменён.";
+};
 $("join").onclick=()=>{isHost=false;socket.emit("room:join",{code:$("joinCode").value,name:$("playerName").value||"Игрок"});};
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{settings.mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));syncSettings();});
 $("hiddenGoal").onchange=()=>{settings.hidden=$("hiddenGoal").checked;syncSettings();};
@@ -133,8 +164,21 @@ $("prepare").onclick=()=>{ownField=generateField();drawHand($("ownBoard"),ownFie
 $("ready").onclick=()=>{socket.emit("player:ready");$("ready").disabled=true;status("Ожидаем готовность второго игрока…");};
 socket.on("room:created",d=>{settings=d.settings;enterRoom(d.code);show("hostSettings");status("Соперник найден. Выберите режим и подготовьте поля.");});
 socket.on("room:joined",d=>{settings=d.settings;enterRoom(d.code);show("hostSettings");document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===settings.mode));$("hiddenGoal").checked=settings.hidden;$("duration").value=settings.duration;$("autoPlace").checked=settings.placement==="AUTO";status("Ты в комнате. Подготовь поле.");});
-socket.on("match:found",()=>{const scene=$("searchCinematic");scene.classList.remove("hidden");scene.classList.add("done");setTimeout(()=>{scene.classList.add("hidden");$("findOpponent").disabled=false;hide("cancelSearch");hide("home");show("lobby");status("Соперник найден. Обсудите режим, расставьте числа и нажмите ГОТОВ.");},7900);});
-socket.on("match:searching",()=>{$("searchStatus").textContent="Соперник пока не найден. Продолжаем поиск…";});
+socket.on("match:found",()=>{
+  if(matchFound)return;
+  matchFound=true;searching=false;
+  clearTimeout(cinemaTimer);
+  const scene=resetCinema(true);
+  $("searchStatus").textContent="Соперник найден. Синхронизируем игроков…";
+  cinemaTimer=setTimeout(()=>{
+    scene.classList.add("hidden");
+    $("findOpponent").disabled=false;hide("cancelSearch");hide("home");show("lobby");
+    status("Соперник найден. Выберите режим, расставьте числа и нажмите ГОТОВ.");
+  },7900);
+});
+socket.on("match:searching",()=>{
+  $("searchStatus").textContent="Ищем второго игрока… заставка уже запущена.";
+});
 socket.on("room:update",r=>{if(r.settings){settings=r.settings;document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===settings.mode));$("hiddenGoal").checked=settings.hidden;$("duration").value=settings.duration;$("autoPlace").checked=settings.placement==="AUTO";} $("players").textContent=r.players.map((p,i)=>(p.name||"Игрок "+(i+1))+" — "+(p.ready?"готов":"не готов")+(p.hasField?" · поле готово":"")).join("  |  ");if(r.players.length===2)status("Оба игрока в комнате. Подготовьте поля и нажмите READY.");});
 socket.on("app:error",m=>{status(m);$("gameStatus").textContent=m;});
 socket.on("match:countdown",d=>{hide("lobby");show("game");$("target").textContent=String(d.seconds);$("gameStatus").textContent="Приготовься…";});socket.on("match:pleasant",()=>{$("target").textContent="";$("gameStatus").textContent="Приятной игры";});
