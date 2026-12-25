@@ -77,12 +77,13 @@ function finishMatch(room, reason) {
   emitRoom(room);
 }
 io.on("connection", socket => {
-  socket.on("match:find", ({ name } = {}) => {
+  socket.on("match:find", ({ name } = {}, acknowledge = () => {}) => {
     const cleanName = String(name || "Игрок").slice(0,20);
     const queuedIndex = matchmakingQueue.findIndex(x => x.id !== socket.id && x.connected);
     if (queuedIndex < 0) {
       if (!matchmakingQueue.some(x => x.id === socket.id)) matchmakingQueue.push({id:socket.id,name:cleanName,connected:true});
       socket.emit("match:searching");
+      acknowledge({ok:true,status:"waiting",queuePosition:matchmakingQueue.length});
       return;
     }
     const waiting = matchmakingQueue.splice(queuedIndex,1)[0];
