@@ -275,7 +275,7 @@ function applyLanguage(){
  $("hiddenGoal").parentElement.lastChild.textContent=" "+t.hiddenGoal;
  document.querySelector('label[for="duration"]').textContent=t.duration;
  $("autoPlace").parentElement.lastChild.textContent=" "+t.autoPlace;
- $("lobby").querySelector("#hostSettings").nextElementSibling.nextElementSibling.textContent=t.placementHelp;
+ $("autoPlace").parentElement.nextElementSibling.textContent=t.placementHelp;
  $("lobbyStatus").textContent=t.lobbyStatus;
  $("prepare").textContent=t.prepare;
  const fieldLabels=$("fieldPreview").querySelectorAll(".label");if(fieldLabels[0])fieldLabels[0].textContent=t.ownField;
@@ -428,7 +428,7 @@ $("copyCode").onclick=copyRoomCode;
 const HAND_POLYGON=[[145,548],[128,463],[99,391],[49,337],[34,319],[37,300],[51,289],[64,279],[79,286],[94,300],[125,330],[119,167],[118,143],[129,130],[146,131],[163,132],[170,145],[171,168],[178,291],[181,78],[182,53],[195,39],[213,40],[232,41],[241,55],[241,80],[240,290],[251,104],[253,79],[267,67],[284,69],[303,71],[311,87],[308,111],[296,306],[316,167],[320,144],[335,135],[351,141],[369,147],[374,164],[368,188],[342,343],[334,393],[316,431],[292,462],[272,489],[265,521],[262,548]];
 function insideHand(x,y){let inside=false;for(let i=0,j=HAND_POLYGON.length-1;i<HAND_POLYGON.length;j=i++){const a=HAND_POLYGON[i],b=HAND_POLYGON[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside;}return inside;}
 function generateField(){
- const n=count(),pts=[],minGap=n>=100?27:31;
+ const n=count(),pts=[],minGap=n>=100?20:31;
  for(let i=1;i<=n;i++){
   let p=null,tries=0;
   while(tries++<1600){
