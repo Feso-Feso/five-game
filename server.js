@@ -101,26 +101,27 @@ io.on("connection", socket => {
     io.to(waiting.id).emit("room:created",{code:roomCode,settings});
     io.to(socket.id).emit("room:joined",{code:roomCode,settings});
     io.to(roomCode).emit("match:found",{code:roomCode});
+    acknowledge({ok:true,status:"matched",code:roomCode});
     emitRoom(room);
   });
   socket.on("match:cancel", () => {
     const i=matchmakingQueue.findIndex(x=>x.id===socket.id);
     if(i>=0) matchmakingQueue.splice(i,1);
   });
-  socket.on("room:create", ({ name, settings } = {}) => {
+  socket.on("room:create", ({ name, settings } = {}, acknowledge = () => {}) => {
     let roomCode; do { roomCode = code(); } while (rooms.has(roomCode));
     const room = { code: roomCode, settings: cleanSettings(settings), phase: "lobby", players: [] };
     room.players.push({ id: socket.id, name: String(name || "Player 1").slice(0, 20), ready: false, field: null, found: 0, errors: 0 });
     rooms.set(roomCode, room); socket.join(roomCode); socket.data.roomCode = roomCode;
-    socket.emit("room:created", { code: roomCode, settings: room.settings }); emitRoom(room);
+    socket.emit("room:created", { code: roomCode, settings: room.settings }); emitRoom(room); acknowledge({ok:true,code:roomCode});
   });
-  socket.on("room:join", ({ code: input, name } = {}) => {
+  socket.on("room:join", ({ code: input, name } = {}, acknowledge = () => {}) => {
     const room = rooms.get(String(input || "").trim());
     if (!room) return fail(socket, "Комната не найдена. Проверь код.");
     if (room.players.length >= 2 || room.phase !== "lobby") return fail(socket, "Комната уже заполнена или матч начался.");
     room.players.push({ id: socket.id, name: String(name || "Player 2").slice(0, 20), ready: false, field: null, found: 0, errors: 0 });
     socket.join(room.code); socket.data.roomCode = room.code;
-    socket.emit("room:joined", { code: room.code, settings: room.settings }); emitRoom(room);
+    socket.emit("room:joined", { code: room.code, settings: room.settings }); emitRoom(room); acknowledge({ok:true,code:room.code});
   });
   socket.on("room:settings", settings => {
     const room = rooms.get(socket.data.roomCode); if (!room || room.phase !== "lobby") return;
