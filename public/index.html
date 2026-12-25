@@ -673,32 +673,72 @@ socket.on("room:created",async d=>{settings=d.settings;enterRoom(d.code);show("h
 socket.on("room:joined",d=>{settings=d.settings;enterRoom(d.code);show("hostSettings");document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===settings.mode));$("hiddenGoal").checked=settings.hidden;$("duration").value=settings.duration;$("autoPlace").checked=settings.placement==="AUTO";status(tr("roomJoined"));});
 async function playMatchCinema(scene){
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const animate=(el,frames,options)=>el?el.animate(frames,options).finished.catch(()=>{}):Promise.resolve();
  const left=scene.querySelector(".cinema-left"),right=scene.querySelector(".cinema-right");
- const paths=[...scene.querySelectorAll(".cinema-thread,.finger-detail")];
  const weave=scene.querySelector(".cinema-weave"),contact=scene.querySelector(".cinema-contact");
  const flare=scene.querySelector(".cinema-flare"),white=scene.querySelector(".cinema-whiteout");
  const dust=scene.querySelector(".cinema-dust"),word=scene.querySelector(".cinema-found");
  const hands=scene.querySelector(".cinema-hands");
- const draw=(el,duration=3800)=>{if(!el)return Promise.resolve();const len=el.getTotalLength?el.getTotalLength():1800;el.style.strokeDasharray=String(len);el.style.strokeDashoffset=String(len);return el.animate([{strokeDashoffset:len,opacity:1},{strokeDashoffset:0,opacity:1}],{duration,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"}).finished.catch(()=>{});};
- [left,right].forEach(g=>g?.querySelectorAll("path").forEach(p=>{p.style.opacity="1";p.style.stroke="#f4fff8";p.style.strokeWidth="2.2";}));
- if(hands)hands.style.opacity="1";
- await Promise.all([left,right].map(g=>g?Promise.all([...g.querySelectorAll("path")].map(p=>draw(p,3900))):Promise.resolve()));
- await Promise.all([left,right].map((g,i)=>g?g.animate([{transform:"translateX(0)"},{transform:"translateX("+(i===0?18:-18)+"px)"}],{duration:1300,easing:"ease-in-out",fill:"forwards"}).finished.catch(()=>{}):Promise.resolve()));
- await wait(450);
- if(contact){contact.style.opacity="1";contact.animate([{opacity:.15,strokeWidth:2},{opacity:1,strokeWidth:9},{opacity:.72,strokeWidth:5}],{duration:1700,easing:"ease-in-out",fill:"forwards"});}
- await wait(1800);
- if(weave){weave.style.opacity="1";const wp=[...weave.querySelectorAll("path")];await Promise.all(wp.map(p=>draw(p,2600)));}
+ const draw=async(el,duration)=>{
+   if(!el)return;
+   const len=el.getTotalLength?el.getTotalLength():1800;
+   el.style.opacity="1";el.style.strokeDasharray=String(len);el.style.strokeDashoffset=String(len);
+   await animate(el,[{strokeDashoffset:len,opacity:1},{strokeDashoffset:0,opacity:1}],{duration,easing:"cubic-bezier(.42,0,.18,1)",fill:"forwards"});
+ };
+ const pulse=document.createElement("div");
+ pulse.setAttribute("aria-hidden","true");
+ Object.assign(pulse.style,{position:"absolute",inset:"0",zIndex:"2",pointerEvents:"none",opacity:"0",background:"radial-gradient(ellipse at 50% 50%,rgba(226,255,239,.22),rgba(183,255,212,.07) 34%,transparent 70%)",mixBlendMode:"screen"});
+ scene.appendChild(pulse);
+ [left,right].forEach(g=>g?.querySelectorAll("path").forEach(p=>{
+   p.style.opacity="1";p.style.stroke="#f4fff8";p.style.strokeWidth="1.8";
+   p.style.strokeLinecap="round";p.style.strokeLinejoin="round";
+ }));
+ if(hands){hands.style.opacity="1";hands.style.transform="scale(1)";}
+ if(word){word.style.display="none";word.style.opacity="0";}
+ if(contact)contact.style.opacity="0";
+ if(weave){weave.style.opacity="0";weave.querySelectorAll("path").forEach(p=>{p.style.opacity="0";});}
+ if(flare)flare.style.opacity="0";
+ if(white)white.style.opacity="0";
+ if(dust)dust.style.opacity="0";
+
+ // 1. Draw both complete hands together, without moving or flashing them.
+ await Promise.all([left,right].map(g=>g?Promise.all([...g.querySelectorAll("path")].map(p=>draw(p,4200))):Promise.resolve()));
+ // 2. Glide toward the center; preserve the hand shapes.
+ await Promise.all([left,right].map((g,i)=>animate(g,[{transform:"translateX(0px)"},{transform:"translateX("+(i===0?16:-16)+"px)"}],{duration:1500,easing:"cubic-bezier(.2,.7,.2,1)",fill:"forwards"})));
+ await wait(350);
+ // 3. A restrained contact glow grows and settles.
+ await animate(contact,[{opacity:.08,strokeWidth:1.5},{opacity:.72,strokeWidth:4},{opacity:1,strokeWidth:6},{opacity:.72,strokeWidth:4}],{duration:1900,easing:"ease-in-out",fill:"forwards"});
+ // 4. Interlock the fingers; gently pulse the whole screen in time with the connection.
+ const pulseAnimation=animate(pulse,[
+   {opacity:0,transform:"scale(.985)"},{opacity:.8,transform:"scale(1.015)",offset:.18},{opacity:.12,transform:"scale(1)",offset:.36},
+   {opacity:.72,transform:"scale(1.012)",offset:.54},{opacity:.1,transform:"scale(1)",offset:.72},{opacity:.58,transform:"scale(1.008)",offset:.88},{opacity:0,transform:"scale(1)"}
+ ],{duration:3600,easing:"ease-in-out",fill:"forwards"});
+ if(weave){
+   const paths=[...weave.querySelectorAll("path")];
+   paths.forEach(p=>{p.style.opacity="1";});
+   await Promise.all(paths.map(p=>draw(p,3200)));
+ }else await wait(3200);
+ await pulseAnimation;
  await wait(250);
- if(flare){flare.style.opacity="0";await flare.animate([{opacity:0,transform:"scale(.08)"},{opacity:.95,transform:"scale(4)"},{opacity:.75,transform:"scale(12)"},{opacity:0,transform:"scale(20)"}],{duration:2100,easing:"cubic-bezier(.2,.7,.2,1)",fill:"forwards"}).finished.catch(()=>{});}
- if(white){white.style.opacity="0";white.animate([{opacity:0},{opacity:.92},{opacity:.65},{opacity:0}],{duration:1700,easing:"ease-out",fill:"forwards"});}
- if(dust){dust.style.opacity="1";[...dust.querySelectorAll("circle")].forEach(c=>{const delay=parseFloat(c.style.getPropertyValue("--delay"))*350;const dur=950+parseFloat(c.style.getPropertyValue("--dur"))*250;c.animate([{opacity:0,transform:"translate(0,0) scale(.2)"},{opacity:1,offset:.12},{opacity:.75,offset:.65},{opacity:0,transform:"translate("+c.style.getPropertyValue("--dx")+","+c.style.getPropertyValue("--dy")+") scale(.04)"}],{duration:dur,delay,easing:"ease-out",fill:"forwards"});});}
- await wait(1100);
- if(word){word.style.display="block";word.style.opacity="0";word.animate([{opacity:0,transform:"translateY(12px)",filter:"blur(6px)"},{opacity:1,transform:"translateY(0)",filter:"blur(0)"}],{duration:900,easing:"ease-out",fill:"forwards"});}
- await wait(1500);
- if(hands)hands.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.88)"}],{duration:900,easing:"ease-in",fill:"forwards"});
- await wait(900);
- scene.animate([{opacity:1},{opacity:0}],{duration:850,easing:"ease-in",fill:"forwards"});
- await wait(900);
+ // 5. Light expands only after the interlocking motion is complete.
+ await animate(flare,[{opacity:0,transform:"scale(.08)"},{opacity:.72,transform:"scale(2.5)"},{opacity:.52,transform:"scale(9)"},{opacity:0,transform:"scale(17)"}],{duration:2300,easing:"cubic-bezier(.2,.7,.2,1)",fill:"forwards"});
+ const whiteout=animate(white,[{opacity:0},{opacity:.78,offset:.3},{opacity:.38,offset:.62},{opacity:0}],{duration:1900,easing:"ease-out",fill:"forwards"});
+ // 6. Fine sparks drift outward and fade, rather than exploding abruptly.
+ if(dust){
+   dust.style.opacity="1";
+   [...dust.querySelectorAll("circle")].forEach(c=>{
+     const delay=parseFloat(c.style.getPropertyValue("--delay"))*300;
+     const dur=1500+parseFloat(c.style.getPropertyValue("--dur"))*300;
+     c.animate([{opacity:0,transform:"translate(0,0) scale(.25)"},{opacity:.9,offset:.16},{opacity:.58,offset:.68},{opacity:0,transform:"translate("+c.style.getPropertyValue("--dx")+","+c.style.getPropertyValue("--dy")+") scale(.04)"}],{duration:dur,delay,easing:"cubic-bezier(.16,.65,.25,1)",fill:"forwards"});
+   });
+ }
+ await whiteout;
+ await wait(850);
+ // 7. Reveal the match confirmation, then fade into the lobby.
+ if(word){word.style.display="block";await animate(word,[{opacity:0,transform:"translateY(10px)",filter:"blur(5px)"},{opacity:1,transform:"translateY(0)",filter:"blur(0)"}],{duration:850,easing:"cubic-bezier(.2,.7,.2,1)",fill:"forwards"});}
+ await wait(1550);
+ await animate(hands,[{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.94)"}],{duration:900,easing:"ease-in",fill:"forwards"});
+ await animate(scene,[{opacity:1},{opacity:0}],{duration:900,easing:"ease-in",fill:"forwards"});
  scene.classList.add("hidden");scene.style.display="";
  hide("home");show("lobby");status(tr("foundStatus"));
 }
