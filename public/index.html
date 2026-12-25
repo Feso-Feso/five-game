@@ -622,7 +622,7 @@ function buildCinemaSparks(scene){
   const svg=scene.querySelector(".cinema-dust");
   if(!svg||svg.childElementCount)return;
   const ns="http://www.w3.org/2000/svg";
-  for(let i=0;i<1000;i++){
+  for(let i=0;i<1800;i++){
     const c=document.createElementNS(ns,"circle");
     const x=((i*37.13)%100),y=((i*61.71)%100);
     const angle=(i*2.3999632297),distance=35+((i*17)%65);
@@ -768,7 +768,7 @@ async function playMatchCinema(scene){
  };
  const pulse=document.createElement("div");
  pulse.setAttribute("aria-hidden","true");
- Object.assign(pulse.style,{position:"absolute",inset:"0",zIndex:"2",pointerEvents:"none",opacity:"0",background:"radial-gradient(ellipse at 50% 50%,rgba(226,255,239,.22),rgba(183,255,212,.07) 34%,transparent 70%)",mixBlendMode:"screen"});
+ Object.assign(pulse.style,{position:"absolute",inset:"0",zIndex:"2",pointerEvents:"none",opacity:"0",background:"radial-gradient(ellipse at 50% 50%,rgba(231,248,255,.25),rgba(137,207,244,.08) 34%,transparent 70%)",mixBlendMode:"screen"});
  scene.appendChild(pulse);
  [left,right].forEach(g=>g?.querySelectorAll("path").forEach(p=>{
    p.style.opacity="1";p.style.stroke="#f4fff8";p.style.strokeWidth="1.8";
