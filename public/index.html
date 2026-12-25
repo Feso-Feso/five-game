@@ -495,6 +495,7 @@ body:before{background:radial-gradient(ellipse at center,transparent 30%,rgba(0,
 #game .board .num{pointer-events:auto!important}
 .hand-outline .hand-silhouette{fill:color-mix(in srgb,var(--accent) 2%,transparent);stroke:var(--accent);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--glow))}
 .hand-outline .hand-creases{fill:none;stroke:var(--accent);stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:.42}
+#game .board.dense-field .num,#ownBoard.dense-field .num{font-size:12px!important;}
 </style></head><body><div id="searchCinematic" class="search-cinematic hidden" aria-live="polite">
 <div class="cinema-flare"></div><svg class="cinema-dust" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="cinema-whiteout"></div>
 <svg class="cinema-hands" viewBox="0 0 900 560" aria-hidden="true">
@@ -637,7 +638,38 @@ $("trackPlay").onclick=()=>{if(!$("radioAudio").src){if(musicTracks.length)playT
 $("trackPrev").onclick=()=>{if(!musicTracks.length)return;musicIndex=(musicIndex-1+musicTracks.length)%musicTracks.length;playTrack();};
 $("trackNext").onclick=()=>{if(!musicTracks.length)return;musicIndex=(musicIndex+1)%musicTracks.length;playTrack();};
 $("radioAudio").onended=()=>{if(musicTracks.length){musicIndex=(musicIndex+1)%musicTracks.length;playTrack();}};
-function makeDraggable(board,field){board.querySelectorAll(".num").forEach(el=>{el.classList.add("manual");el.onpointerdown=e=>{if(settings.placement==="AUTO")return;e.preventDefault();const point=field.find(p=>p.n===Number(el.textContent));if(!point)return;el.setPointerCapture(e.pointerId);const move=ev=>{const r=board.getBoundingClientRect(),nx=Math.max(.04,Math.min(.96,(ev.clientX-r.left)/r.width)),ny=Math.max(.04,Math.min(.96,(ev.clientY-r.top)/r.height));if(!insideHand(nx*400,ny*870,12))return;point.x=nx;point.y=ny;el.style.left=(nx*100)+"%";el.style.top=(ny*100)+"%";};const up=()=>{el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);socket.emit("field:submit",field);};el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);};});}
+function makeDraggable(board,field){
+ const {gap,edge}=fieldSpacing();
+ board.querySelectorAll(".num").forEach(el=>{
+  el.classList.add("manual");
+  el.onpointerdown=e=>{
+   if(settings.placement==="AUTO")return;
+   e.preventDefault();
+   const point=field.find(p=>p.n===Number(el.textContent));
+   if(!point)return;
+   el.setPointerCapture(e.pointerId);
+   const move=ev=>{
+    const r=board.getBoundingClientRect();
+    const nx=Math.max(.04,Math.min(.96,(ev.clientX-r.left)/r.width));
+    const ny=Math.max(.04,Math.min(.96,(ev.clientY-r.top)/r.height));
+    const x=nx*400,y=ny*870;
+    if(!insideHand(x,y,edge))return;
+    if(field.some(q=>q!==point&&Math.hypot(q.x*400-x,q.y*870-y)<gap))return;
+    point.x=nx;point.y=ny;
+    el.style.left=(nx*100)+"%";el.style.top=(ny*100)+"%";
+   };
+   const up=()=>{
+    el.removeEventListener("pointermove",move);
+    el.removeEventListener("pointerup",up);
+    el.removeEventListener("pointercancel",up);
+    socket.emit("field:submit",field);
+   };
+   el.addEventListener("pointermove",move);
+   el.addEventListener("pointerup",up);
+   el.addEventListener("pointercancel",up);
+  };
+ });
+}
 const prepareButtonHandler=()=>{settings.placement=$("autoPlace").checked?"AUTO":"MANUAL";ownField=generateField();drawHand($("ownBoard"),ownField);show("fieldPreview");socket.emit("field:submit",ownField);status(tr("prepareStatus"));if(settings.placement==="MANUAL")makeDraggable($("ownBoard"),ownField);};
 $("prepare").onclick=prepareButtonHandler;
 $("reshuffle").onclick=()=>{$("prepare").click();};
@@ -765,25 +797,59 @@ $("copyCode").onclick=copyRoomCode;
 const HAND_POLYGON=[[150,860],[145,815],[133,770],[119,724],[108,678],[96,632],[79,590],[62,552],[47,514],[39,480],[43,457],[57,444],[73,445],[91,462],[110,488],[126,516],[137,535],[142,515],[139,478],[134,437],[129,396],[126,354],[127,319],[135,297],[150,290],[164,299],[172,322],[179,360],[185,398],[189,425],[194,385],[198,342],[203,300],[210,267],[222,248],[238,250],[250,265],[253,291],[249,331],[244,373],[239,412],[244,433],[258,401],[273,365],[291,334],[308,318],[325,322],[336,339],[333,362],[319,400],[301,441],[285,479],[278,508],[295,487],[315,465],[333,452],[350,458],[359,475],[355,496],[339,523],[320,552],[302,584],[287,623],[274,667],[261,711],[249,756],[239,803],[236,860]];
 function pointSegmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/len)):0;return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));}
 function insideHand(x,y,margin=12){let inside=false,min=Infinity;for(let i=0,j=HAND_POLYGON.length-1;i<HAND_POLYGON.length;j=i++){const a=HAND_POLYGON[i],b=HAND_POLYGON[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside;min=Math.min(min,pointSegmentDistance(x,y,a[0],a[1],b[0],b[1]));}return inside&&min>=margin;}
-function generateField(){
- const n=count(),pts=[],minGap=n>=100?11:n>=50?17:24,edgeMargin=n>=100?18:n>=50?23:27;
- for(let i=1;i<=n;i++){
-  let p=null,tries=0;
-  while(tries++<5000){
-   const x=28+Math.random()*344,y=240+Math.random()*610;
-   if(!insideHand(x,y,edgeMargin))continue;
-   if(pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*870-y)<minGap))continue;
-   p={n:i,x:x/400,y:y/870};break;
-  }
-  if(!p){
-   for(let y=255;y<855&&!p;y+=10)for(let x=28;x<372&&!p;x+=10){
-    if(insideHand(x,y,edgeMargin+2)&&!pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*870-y)<minGap))p={n:i,x:x/400,y:y/870};
-   }
-  }
-  if(!p)throw new Error("Не удалось разместить числа внутри контура руки");
-  pts.push(p);
+function fieldSpacing(){
+ const n=count();
+ return {gap:n>=100?19:n>=50?22:25,edge:n>=100?18:n>=50?23:27};
+}
+function fieldCandidates(box,step,edge){
+ const [x1,x2,y1,y2]=box,out=[];
+ for(let y=y1;y<=y2;y+=step)for(let x=x1;x<=x2;x+=step){
+  const px=x+(Math.random()-.5)*4,py=y+(Math.random()-.5)*4;
+  if(insideHand(px,py,edge))out.push({x:px,y:py});
  }
- return pts;
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
+ return out;
+}
+function spreadCandidates(pool,wanted,selected,gap){
+ let available=pool.filter(p=>selected.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=gap));
+ while(wanted>0&&available.length){
+  let bestIndex=0,bestDistance=-1;
+  for(let i=0;i<available.length;i++){
+   const p=available[i];
+   let nearest=Infinity;
+   for(const q of selected){const d=(p.x-q.x)**2+(p.y-q.y)**2;if(d<nearest)nearest=d;}
+   if(nearest>bestDistance){bestDistance=nearest;bestIndex=i;}
+  }
+  const p=available[bestIndex];
+  if(bestDistance<gap*gap)break;
+  selected.push(p);wanted--;
+  available=available.filter(q=>(q.x-p.x)**2+(q.y-p.y)**2>=gap*gap);
+ }
+ return wanted;
+}
+function generateField(){
+ const n=count(),{gap,edge}=fieldSpacing(),placed=[];
+ const zones=[
+  [[42,138,440,555],n>=100?8:n>=50?4:3],
+  [[115,192,275,445],n>=100?10:n>=50?5:3],
+  [[185,260,230,445],n>=100?12:n>=50?6:4],
+  [[245,340,300,490],n>=100?10:n>=50?5:3],
+  [[325,365,430,520],n>=100?2:1],
+  [[65,310,500,850],n>=100?58:n>=50?29:16]
+ ];
+ for(const [box,quota] of zones){
+  const left=spreadCandidates(fieldCandidates(box,7,edge),quota,placed,gap);
+  if(left)spreadCandidates(fieldCandidates(box,5,edge),left,placed,Math.max(14,gap-2));
+ }
+ if(placed.length<n){
+  let remaining=n-placed.length;
+  for(let relax=0;remaining&&relax<=5;relax++){
+   remaining=spreadCandidates(fieldCandidates([39,359,248,860],6,edge),remaining,placed,Math.max(13,gap-relax));
+  }
+ }
+ if(placed.length!==n)throw new Error("Не удалось равномерно разместить все числа внутри контура руки");
+ for(let i=placed.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[placed[i],placed[j]]=[placed[j],placed[i]];}
+ return placed.map((p,i)=>({n:i+1,x:p.x/400,y:p.y/870}));
 }
 let handGradientId=0;
 function handSvgMarkup(extraClass=""){
@@ -799,6 +865,7 @@ function handSvgMarkup(extraClass=""){
 }
 function drawHand(el,field,clickable=false){
  el.classList.remove("back-side");
+ el.classList.toggle("dense-field",field.length>=100);
  el.innerHTML=handSvgMarkup();
  field.forEach(p=>{
   const b=document.createElement(clickable?"button":"span");
