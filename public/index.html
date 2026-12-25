@@ -380,6 +380,29 @@ body:before{background:radial-gradient(ellipse at center,transparent 30%,rgba(0,
 .palm-crease{fill:none;stroke:url(#handEdge);stroke-width:1.35;stroke-linecap:round;opacity:0;filter:drop-shadow(0 0 5px rgba(111,201,245,.75));animation:detailIn 1.2s ease 3.35s forwards}
 .search-cinematic:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(80,175,218,.12),transparent 57%);opacity:.85;animation:cinemaInnerBreath 5s ease-in-out infinite alternate}
 
+
+/* Keep the reference hand, its coordinate map and the board in one exact aspect ratio.
+   The former fixed 94dvh height stretched the image on narrow phones. */
+#game .board,#ownBoard{
+ width:min(94vw,calc(78dvh * 0.46),560px)!important;
+ height:auto!important;
+ aspect-ratio:736 / 1600!important;
+ max-height:78dvh!important;
+ flex:0 0 auto!important;
+ overflow:hidden!important;
+}
+#game .board .hand-outline,#ownBoard .hand-outline{
+ width:100%!important;height:100%!important;inset:0!important;
+ object-fit:fill!important;object-position:center!important;
+ transform:none!important;
+}
+#game .board.back-side .hand-outline{transform:scaleX(-1)!important}
+#game .mini-board{aspect-ratio:736 / 1600!important}
+#game .mini-board .hand-outline{width:100%!important;height:100%!important;object-fit:fill!important;transform:none!important}
+@media(max-height:700px){
+ #game .board,#ownBoard{width:min(94vw,calc(70dvh * 0.46),520px)!important;max-height:70dvh!important}
+}
+
 </style></head><body><div id="searchCinematic" class="search-cinematic hidden" aria-live="polite">
 <div class="cinema-flare"></div><svg class="cinema-dust" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="cinema-whiteout"></div>
 <svg class="cinema-hands" viewBox="0 0 900 560" aria-hidden="true"><defs><linearGradient id="handEdge" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6bdcff"/><stop offset="28%" stop-color="#e7fbff"/><stop offset="53%" stop-color="#ff9bcf"/><stop offset="76%" stop-color="#b6eaff"/><stop offset="100%" stop-color="#5abde9"/></linearGradient><linearGradient id="handVolume" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#56bfe9" stop-opacity=".04"/><stop offset="48%" stop-color="#9bdfff" stop-opacity=".42"/><stop offset="70%" stop-color="#f38bc4" stop-opacity=".3"/><stop offset="100%" stop-color="#5bc9f5" stop-opacity=".03"/></linearGradient><filter id="handBloom" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="10"/></filter></defs>
@@ -656,7 +679,7 @@ const HAND_POLYGON=[[150,860],[145,815],[133,770],[119,724],[108,678],[96,632],[
 function pointSegmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/len)):0;return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));}
 function insideHand(x,y,margin=12){let inside=false,min=Infinity;for(let i=0,j=HAND_POLYGON.length-1;i<HAND_POLYGON.length;j=i++){const a=HAND_POLYGON[i],b=HAND_POLYGON[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside;min=Math.min(min,pointSegmentDistance(x,y,a[0],a[1],b[0],b[1]));}return inside&&min>=margin;}
 function generateField(){
- const n=count(),pts=[],minGap=n>=100?11:n>=50?17:24,edgeMargin=n>=100?10:n>=50?14:20;
+ const n=count(),pts=[],minGap=n>=100?11:n>=50?17:24,edgeMargin=n>=100?18:n>=50?23:27;
  for(let i=1;i<=n;i++){
   let p=null,tries=0;
   while(tries++<5000){
