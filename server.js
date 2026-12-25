@@ -1,0 +1,125 @@
+const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
+const crypto = require("crypto");
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server, { cors: { origin: "*" } });
+app.use(express.static("public"));
+app.get("/healthz", (_req, res) => res.json({ ok: true, service: "five-game" }));
+
+const rooms = new Map();
+const MODES = { LIGHT: 30, STRONG: 50, HARD: 100, INFINITY: 100 };
+const code = () => String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+const cleanSettings = (s = {}) => ({
+  mode: ["LIGHT", "STRONG", "HARD", "INFINITY"].includes(s.mode) ? s.mode : "LIGHT",
+  hidden: !!s.hidden,
+  duration: Math.max(1, Math.min(60, Number(s.duration) || 5)),
+  placement: s.placement === "AUTO" ? "AUTO" : "MANUAL"
+});
+function publicRoom(room) {
+  return { code: room.code, settings: room.settings, players: room.players.map(p => ({
+    name: p.name, ready: p.ready, hasField: !!p.field
+  })), phase: room.phase };
+}
+function emitRoom(room) { io.to(room.code).emit("room:update", publicRoom(room)); }
+function fail(socket, message) { socket.emit("app:error", message); }
+function getPlayer(room, id) { return room.players.find(p => p.id === id); }
+function validField(field, count) {
+  return Array.isArray(field) && field.length === count &&
+    field.every((p, i) => p && p.n === i + 1 && Number.isFinite(p.x) &&
+      Number.isFinite(p.y) && p.x >= 0.04 && p.x <= 0.96 && p.y >= 0.04 && p.y <= 0.96);
+}
+function startMatch(room) {
+  room.phase = "countdown";
+  room.players.forEach(p => { p.found = 0; p.errors = 0; p.startedAt = null; p.finishedAt = null; p.side = "palm"; });
+  emitRoom(room);
+  io.to(room.code).emit("match:countdown", { seconds: 3 });
+  setTimeout(() => {
+    if (!rooms.has(room.code) || room.phase !== "countdown") return;
+    room.phase = "playing";
+    room.startedAt = Date.now();
+    room.players.forEach(p => p.startedAt = room.startedAt);
+    io.to(room.code).emit("match:start", {
+      settings: room.settings,
+      opponentField: room.players.map(p => p.field)
+    });
+    if (room.settings.mode === "INFINITY") {
+      room.timer = setTimeout(() => finishMatch(room, "time"), room.settings.duration * 60000);
+    }
+    emitRoom(room);
+  }, 3000);
+}
+function finishMatch(room, reason) {
+  if (!room || room.phase !== "playing") return;
+  room.phase = "finished";
+  if (room.timer) clearTimeout(room.timer);
+  const results = room.players.map(p => ({
+    name: p.name, found: p.found, errors: p.errors,
+    elapsedMs: p.finishedAt ? p.finishedAt - p.startedAt : Date.now() - p.startedAt
+  }));
+  io.to(room.code).emit("match:finished", { reason, results });
+  emitRoom(room);
+}
+io.on("connection", socket => {
+  socket.on("room:create", ({ name, settings } = {}) => {
+    let roomCode; do { roomCode = code(); } while (rooms.has(roomCode));
+    const room = { code: roomCode, settings: cleanSettings(settings), phase: "lobby", players: [] };
+    room.players.push({ id: socket.id, name: String(name || "Player 1").slice(0, 20), ready: false, field: null, found: 0, errors: 0 });
+    rooms.set(roomCode, room); socket.join(roomCode); socket.data.roomCode = roomCode;
+    socket.emit("room:created", { code: roomCode, settings: room.settings }); emitRoom(room);
+  });
+  socket.on("room:join", ({ code: input, name } = {}) => {
+    const room = rooms.get(String(input || "").trim());
+    if (!room) return fail(socket, "Комната не найдена. Проверь код.");
+    if (room.players.length >= 2 || room.phase !== "lobby") return fail(socket, "Комната уже заполнена или матч начался.");
+    room.players.push({ id: socket.id, name: String(name || "Player 2").slice(0, 20), ready: false, field: null, found: 0, errors: 0 });
+    socket.join(room.code); socket.data.roomCode = room.code;
+    socket.emit("room:joined", { code: room.code, settings: room.settings }); emitRoom(room);
+  });
+  socket.on("room:settings", settings => {
+    const room = rooms.get(socket.data.roomCode); if (!room || room.phase !== "lobby") return;
+    const player = getPlayer(room, socket.id); if (!player || room.players[0].id !== socket.id) return;
+    room.settings = cleanSettings(settings);
+    room.players.forEach(p => { p.ready = false; p.field = null; });
+    emitRoom(room);
+  });
+  socket.on("field:submit", field => {
+    const room = rooms.get(socket.data.roomCode); if (!room || room.phase !== "lobby") return;
+    const p = getPlayer(room, socket.id); if (!p) return;
+    const count = MODES[room.settings.mode];
+    if (!validField(field, count)) return fail(socket, "Игровое поле не прошло проверку.");
+    p.field = field.map(({n,x,y}) => ({n,x,y})); p.ready = false; emitRoom(room);
+  });
+  socket.on("player:ready", () => {
+    const room = rooms.get(socket.data.roomCode); if (!room || room.phase !== "lobby" || room.players.length !== 2) return;
+    const p = getPlayer(room, socket.id); if (!p || !p.field) return fail(socket, "Сначала подготовь игровое поле.");
+    p.ready = true; emitRoom(room);
+    if (room.players.every(x => x.ready && x.field)) startMatch(room);
+  });
+  socket.on("number:tap", n => {
+    const room = rooms.get(socket.data.roomCode); if (!room || room.phase !== "playing") return;
+    const p = getPlayer(room, socket.id); if (!p || p.finishedAt) return;
+    const max = room.settings.mode === "INFINITY" ? 100 : MODES[room.settings.mode];
+    const expected = room.settings.mode === "INFINITY" ? (p.found % 100) + 1 : p.found + 1;
+    if (Number(n) !== expected) { p.errors++; socket.emit("number:wrong", { expected }); return; }
+    p.found++;
+    socket.emit("number:correct", { found: p.found, next: room.settings.mode === "INFINITY" ? (p.found % 100) + 1 : p.found + 1 });
+    const target = room.settings.mode === "INFINITY" ? Infinity : max;
+    if (p.found >= target) {
+      p.finishedAt = Date.now();
+      socket.emit("player:complete", { elapsedMs: p.finishedAt - p.startedAt });
+      if (room.players.every(x => x.finishedAt)) finishMatch(room, "complete");
+    }
+  });
+  socket.on("player:side", side => socket.to(socket.data.roomCode || "").emit("opponent:side", side === "back" ? "back" : "palm"));
+  socket.on("disconnect", () => {
+    const room = rooms.get(socket.data.roomCode); if (!room) return;
+    room.players = room.players.filter(p => p.id !== socket.id);
+    if (!room.players.length) { if (room.timer) clearTimeout(room.timer); rooms.delete(room.code); }
+    else { room.phase = "lobby"; room.players[0].ready = false; room.players[0].field = null; io.to(room.code).emit("opponent:left"); emitRoom(room); }
+  });
+});
+const port = process.env.PORT || 3000;
+server.listen(port, "0.0.0.0", () => console.log("FIVE server listening on " + port));
