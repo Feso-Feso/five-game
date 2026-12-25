@@ -315,7 +315,10 @@ function applyLanguage(){
  $("game").querySelector(".game-layout > .label").textContent=t.gameFind;
  $("flip").textContent=side==="back"?t.flipPalm:t.flipBack;
  $("results").querySelector(".label").textContent=t.results;
- $("again").textContent=t.again;\n $("searchStatus").textContent=t.searchStatus;\n if(!roomCode)$("lobbyStatus").textContent=t.lobbyStatus;\n $("progress").textContent="0 "+t.found;
+ $("again").textContent=t.again;
+ $("searchStatus").textContent=t.searchStatus;
+ if(!roomCode)$("lobbyStatus").textContent=t.lobbyStatus;
+ $("progress").textContent="0 "+t.found;
 }
 $("language").onchange=applyLanguage;
 const palettes={mint:["#b7ffd4","rgba(183,255,212,.28)","#0a1110","#030807","#0a1511"],blue:["#9bbce8","rgba(155,188,232,.3)","#0a0e16","#03060c","#0b1421"],violet:["#c2a8ed","rgba(194,168,237,.3)","#100d19","#07040d","#171027"],amber:["#e5bd83","rgba(229,189,131,.3)","#171108","#090704","#201709"],rose:["#e3a9bc","rgba(227,169,188,.3)","#180c12","#090407","#21101a"],ice:["#b7dce5","rgba(183,220,229,.3)","#0b1418","#03080a","#102027"]};
