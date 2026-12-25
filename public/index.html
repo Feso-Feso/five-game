@@ -140,6 +140,67 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 @keyframes cinemaHandsFade{to{opacity:0}}
 @keyframes sceneFade{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.search-cinematic *{animation-duration:.01ms!important;animation-delay:0ms!important}}
+
+/* FIVE visual-system and board geometry correction */
+:root{--accent:#b7ffd4;--glow:rgba(183,255,212,.22);--panel:#0b1110;--line:#34443c;--bg-deep:#050807;--bg-mid:#0a1210;--surface:rgba(12,20,17,.92);--surface-hi:rgba(22,35,29,.94);--accent-soft:color-mix(in srgb,var(--accent) 22%,transparent)}
+body{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 13%,#0a1110) 0%,#080b0a 43%,#030504 100%)!important}
+.panel{background:linear-gradient(145deg,var(--surface-hi),var(--surface))!important;border-color:color-mix(in srgb,var(--accent) 22%,#26302b)!important;box-shadow:0 12px 38px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.025)}
+button{border-color:color-mix(in srgb,var(--accent) 25%,#343a36);background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 8%,#151a17),#090d0b);transition:border-color .2s,box-shadow .2s,background .2s}
+button:hover{border-color:var(--accent);box-shadow:0 0 16px var(--glow)}
+button.primary{background:linear-gradient(135deg,#f8fff9,color-mix(in srgb,var(--accent) 28%,#e9f4ed));color:#08100b;border-color:var(--accent);box-shadow:0 4px 20px var(--glow)}
+.toptools select,.toptools button,.tiny-control{background:linear-gradient(145deg,var(--surface-hi),var(--surface))!important;border-color:color-mix(in srgb,var(--accent) 30%,#303a34)!important}
+.game .board,.board{background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--accent) 7%,#080b09),#050706 72%)!important;border:0!important;overflow:visible!important}
+.hand-outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.board .num{z-index:2;min-width:24px;min-height:22px;padding:1px 2px;color:#f5fff8!important;font-size:clamp(12px,2.7vw,17px)!important;font-weight:700;text-shadow:0 0 7px var(--glow),0 0 15px rgba(255,255,255,.12);background:transparent!important;border:0!important;box-shadow:none!important;line-height:1}
+.board .num.found{color:var(--accent)!important;opacity:.5}
+.board .num.manual{touch-action:none;cursor:grab}
+.mini-board{position:relative;overflow:visible}
+.mini-board .hand-outline{z-index:0}
+.mini-board .num{z-index:1}
+.game .target{color:var(--accent)!important;text-shadow:0 0 18px var(--glow)!important}
+.signature{border:0!important;background:transparent!important;box-shadow:none!important;height:auto!important;min-height:100px;gap:0!important}
+.signature .signature-title{font-size:clamp(15px,4vw,20px);letter-spacing:.1em;color:#a6a6a6;line-height:1.6}
+.signature .alien-mark{width:48px!important;height:48px!important;color:#aab1b0!important;filter:drop-shadow(0 0 4px rgba(190,220,210,.16))!important}
+.signature strong{font-family:Arial,sans-serif;font-size:clamp(36px,9vw,52px)!important;line-height:.95!important;color:#a0a5a4!important;font-weight:400!important;letter-spacing:.02em}
+.signature sup{font-size:10px!important}
+.footer{font-size:14px;letter-spacing:.08em;color:#858b88}
+.intro{z-index:9999}
+.search-cinematic{background:#020303}
+.cinema-hands{width:min(100vw,1000px);z-index:2}
+.cinema-thread{fill:none;stroke:#effff5;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2400;stroke-dashoffset:2400;filter:drop-shadow(0 0 4px rgba(235,255,244,.85))}
+.cinema-left,.cinema-right{animation:cinemaDraw 4.2s cubic-bezier(.42,0,.18,1) .25s forwards}
+.finger-detail{fill:none;stroke:#eafff2;stroke-width:1.2;stroke-linecap:round;opacity:0}
+.cinema-weave{fill:none;stroke:#f3fff8;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:900;stroke-dashoffset:900;opacity:0;filter:drop-shadow(0 0 6px #effff5) drop-shadow(0 0 16px var(--accent))}
+.cinema-contact{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:0}
+.cinema-flare{z-index:3}
+.cinema-dust{z-index:4}
+.cinema-found{z-index:5}
+.search-cinematic.matched .cinema-left{animation:cinemaDraw 4.2s cubic-bezier(.42,0,.18,1) .2s forwards,cinemaMeet 1.8s cubic-bezier(.2,.8,.2,1) 4.2s forwards}
+.search-cinematic.matched .cinema-right{animation:cinemaDraw 4.2s cubic-bezier(.42,0,.18,1) .2s forwards,cinemaMeetR 1.8s cubic-bezier(.2,.8,.2,1) 4.2s forwards}
+.search-cinematic.matched .finger-detail{animation:detailIn 1.2s ease 4.8s forwards}
+.search-cinematic.matched .cinema-contact{animation:contactHold 2s ease-in-out 5.7s forwards}
+.search-cinematic.matched .cinema-weave{animation:cinemaWeave 2.8s cubic-bezier(.3,.7,.2,1) 7.3s forwards}
+.search-cinematic.matched .cinema-flare{animation:cinemaFlash 2.3s cubic-bezier(.2,.7,.2,1) 10.1s forwards}
+.search-cinematic.matched .cinema-whiteout{animation:whiteout 2s ease 10.3s forwards}
+.search-cinematic.matched .cinema-dust{animation:dustReveal .1s linear 11.6s forwards}
+.search-cinematic.matched .cinema-dust circle{animation:sparkScatter var(--dur) ease-out calc(var(--delay) + 11.6s) forwards}
+.search-cinematic.matched .cinema-found{animation:cinemaWord 1s ease 14.1s forwards}
+.search-cinematic.matched{animation:sceneFade 1s ease 15.5s forwards}
+.search-cinematic.matched .cinema-hands{animation:cinemaHandsFade 1.2s ease 10.4s forwards}
+@keyframes detailIn{to{opacity:.62}}
+@keyframes cinemaDraw{to{stroke-dashoffset:0}}
+@keyframes cinemaMeet{to{transform:translateX(16px)}}
+@keyframes cinemaMeetR{to{transform:translateX(-16px)}}
+@keyframes contactHold{0%{opacity:.08;stroke-width:1.5}40%{opacity:1;stroke-width:5;filter:drop-shadow(0 0 14px #fff) drop-shadow(0 0 30px var(--accent))}100%{opacity:.2;stroke-width:10}}
+@keyframes cinemaWeave{0%{opacity:0;stroke-dashoffset:900}18%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+@keyframes cinemaFlash{0%{opacity:0;transform:scale(.1)}28%{opacity:1;transform:scale(2.4)}68%{opacity:.85;transform:scale(8)}100%{opacity:0;transform:scale(15)}}
+@keyframes dustReveal{to{opacity:1}}
+@keyframes sparkScatter{0%{opacity:0;transform:translate(0,0) scale(.15)}12%{opacity:1}65%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.04)}}
+@keyframes cinemaWord{0%{opacity:0;transform:translateY(12px);filter:blur(7px)}100%{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes cinemaHandsFade{to{opacity:0;transform:scale(.72)}}
+@keyframes whiteout{0%{opacity:0}25%{opacity:.98}55%{opacity:.72}100%{opacity:0}}
+@keyframes sceneFade{to{opacity:0;visibility:hidden}}
+@media(max-width:480px){.game .board{width:min(94vw,460px,calc(70vh * .714));aspect-ratio:5/7}.board .num{font-size:clamp(11px,3vw,15px)!important;min-width:20px;min-height:20px}}
 </style></head><body><div id="searchCinematic" class="search-cinematic hidden" aria-live="polite">
 <div class="cinema-flare"></div><svg class="cinema-dust" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="cinema-whiteout"></div>
 <svg class="cinema-hands" viewBox="0 0 900 560" aria-hidden="true">
@@ -172,7 +233,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <section id="lobby" class="panel hidden"><div class="label">Комната</div><div class="row"><div class="code" id="roomCode">------</div><button id="copyCode">Копировать код</button></div><p id="players" class="muted">Ожидание второго игрока…</p><div id="hostSettings"><div class="label">Режим</div><div class="modes"><button data-mode="LIGHT" class="active">LIGHT · 30</button><button data-mode="STRONG">STRONG · 50</button><button data-mode="HARD">HARD · 100</button><button data-mode="INFINITY">INFINITY</button></div><label class="check"><input type="checkbox" id="hiddenGoal"> Скрытая цель — запоминать последовательность</label><label class="label" for="duration">Длительность INFINITY (минуты)</label><input class="field" id="duration" type="number" min="1" max="60" value="5"></div><label class="check"><input type="checkbox" id="autoPlace" checked> Автоматическая расстановка (выключи для ручной)</label><div class="muted" style="font-size:11px;margin:0 0 12px">При ручной расстановке перетаскивай цифры по руке. Каждый игрок выбирает свой способ.</div><div class="status" id="lobbyStatus">Выбери режим и подготовь поле.</div><button id="prepare" class="primary">Подготовить моё поле</button><div id="fieldPreview" class="hidden"><div class="label">Твоё поле · после обмена будет скрыто</div><div class="board" id="ownBoard"></div><button id="reshuffle" class="side">Сгенерировать заново</button><button id="ready" class="primary">ГОТОВ</button></div><div class="comms"><div class="label">Связь игроков</div><div id="chatLog" class="chat-log" aria-live="polite"></div><div class="chat-controls"><input id="chatInput" maxlength="500" placeholder="Написать сообщение…"><button id="sendChat">➤</button><button id="recordVoice" title="Записать аудиосообщение">●</button><button id="walkie" title="Зажми для рации">PTT</button></div><div class="muted" id="voiceStatus" style="font-size:10px">● — аудиосообщение · PTT — зажми для рации</div></div></section>
 <section id="game" class="panel hidden"><div class="gamehead"><div class="label" id="gameMode">LIGHT</div><div class="timer" id="timer">00:00.0</div></div><div class="target" id="target">1</div><div class="game-layout"><button id="opponentPeek" class="opponent-peek" aria-label="Показать поле соперника" aria-expanded="false" title="Показать поле соперника"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/><path class="eye-slash" d="M4 4 20 20"/></svg></button><div class="mini-screen" id="opponentMiniPanel"><div class="mini-title"><span>Соперник</span><span id="opponentMiniCount">0</span></div><div id="miniBoard" class="mini-board"></div><div class="mini-progress" id="miniProgress">Ожидание…</div></div><div class="label" style="text-align:center;margin-top:5px">Найди число на руке соперника</div><div class="board" id="opponentBoard"></div></div><div class="row"><button id="flip" class="side hidden">Показать тыльную сторону</button><div id="progress" class="muted" style="text-align:right;font-size:12px">0 найдено</div></div><div class="status" id="gameStatus"></div></section>
 <section id="results" class="panel hidden"><div class="label">Матч завершён</div><div class="result" id="winner">Результат</div><div id="resultRows" class="muted"></div><button id="again" class="primary" style="margin-top:18px">В новую комнату</button></section>
-<div class="footer">FIVE · ONLINE MVP</div><div class="signature" aria-label="Made with love under the midnight sky"><span>Made with ♡ under the midnight sky</span><svg class="alien-mark" viewBox="0 0 64 34" aria-hidden="true"><path d="M32 2C19 2 11 11 13 22c1 6 8 10 19 10s18-4 19-10C53 11 45 2 32 2Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M20 17c3-4 7-5 11-2-2 5-6 7-11 5m24-3c-3-4-7-5-11-2 2 5 6 7 11 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M28 25q4 2 8 0" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg><strong>4B<sup>®</sup></strong></div></main>
+<div class="footer">FIVE · ONLINE MVP</div><div class="signature" aria-label="FIVE 4B registered mark"><svg class="alien-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="27" r="23" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M17 23 Q23 10 29 24 Q24 34 17 23Z M47 23 Q41 10 35 24 Q40 34 47 23Z" fill="currentColor"/><path d="M22 40 Q32 45 42 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><strong>4B<sup>®</sup></strong></div></main>
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket=io();
@@ -214,7 +275,17 @@ const prepareButtonHandler=()=>{settings.placement=$("autoPlace").checked?"AUTO"
 $("prepare").onclick=prepareButtonHandler;
 $("reshuffle").onclick=()=>{$("prepare").click();};
 const originalStartHandler=null;
-function drawMini(){if(!ownField.length)return;const mini=$("miniBoard");mini.innerHTML="";const holder=document.createElement("div");holder.innerHTML="<svg class=\"hand-outline\" viewBox=\"0 0 400 560\" aria-hidden=\"true\"><defs><linearGradient id=\"handGlow\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#f2fff7\" stop-opacity=\".92\"/><stop offset=\"1\" stop-color=\"#b7ffd4\" stop-opacity=\".62\"/></linearGradient></defs><path d=\"M145 548 C139 525 133 494 128 463 C123 434 116 411 99 391 C83 372 64 356 49 337 C34 319 37 300 51 289 C64 279 79 286 94 300 L125 330 L119 167 C118 143 129 130 146 131 C163 132 170 145 171 168 L178 291 L181 78 C182 53 195 39 213 40 C232 41 241 55 241 80 L240 290 L251 104 C253 79 267 67 284 69 C303 71 311 87 308 111 L296 306 L316 167 C320 144 335 135 351 141 C369 147 374 164 368 188 L342 343 C334 393 316 431 292 462 C272 489 265 521 262 548 Z\" fill=\"rgba(183,255,212,.025)\" stroke=\"url(#handGlow)\" stroke-width=\"2.15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M128 367 C157 385 188 390 216 381 M171 292 C185 314 206 326 229 327 M241 290 C256 309 273 317 293 315 M146 431 C181 445 220 444 252 428\" fill=\"none\" stroke=\"#dfffee\" stroke-opacity=\".3\" stroke-width=\"1.25\" stroke-linecap=\"round\"/><path d=\"M145 548 Q203 555 262 548\" fill=\"none\" stroke=\"#dfffee\" stroke-opacity=\".35\" stroke-width=\"1.2\"/></svg>";const svg=holder.firstElementChild;mini.appendChild(svg);ownField.forEach(p=>{const n=document.createElement("span");n.className="num"+(p.n<=opponentFound?" found":"");n.textContent=p.n;n.style.left=(p.x*100)+"%";n.style.top=(p.y*100)+"%";mini.appendChild(n);});$("opponentMiniCount").textContent=opponentFound;$("miniProgress").textContent=opponentFound+" / "+count()+" "+(translations[$("language").value].found); }
+function drawMini(){
+ if(!opponentField.length)return;
+ const mini=$("miniBoard");mini.innerHTML=handSvgMarkup();
+ const twoSided=settings.mode==="HARD"||settings.mode==="INFINITY";
+ opponentField.filter(p=>!twoSided||p.side===side).forEach(p=>{
+  const n=document.createElement("span");n.className="num"+(p.n<=opponentFound?" found":"");
+  n.textContent=p.n;n.style.left=(p.x*100)+"%";n.style.top=(p.y*100)+"%";mini.appendChild(n);
+ });
+ $("opponentMiniCount").textContent=opponentFound;
+ $("miniProgress").textContent=opponentFound+" / "+count()+" "+(translations[$("language").value].found);
+}
 let opponentFound=0;
 $("opponentPeek").onclick=()=>{const panel=$("opponentMiniPanel"),open=!panel.classList.contains("peek-open");panel.classList.toggle("peek-open",open);$("opponentPeek").setAttribute("aria-expanded",String(open));$("opponentPeek").setAttribute("aria-label",open?"Скрыть поле соперника":"Показать поле соперника");};
 
@@ -323,8 +394,44 @@ async function copyRoomCode(){
   }catch(e){$("lobbyStatus").textContent="Код комнаты: "+value+" — выдели его и скопируй вручную.";return false;}
 }
 $("copyCode").onclick=copyRoomCode;
-function generateField(){const n=count(),pts=[];const zones=[[.5,.18,.27,.15],[.5,.39,.38,.16],[.5,.64,.34,.19],[.5,.86,.27,.09]];for(let i=1;i<=n;i++){let p,tries=0;do{const z=zones[Math.floor(Math.random()*zones.length)];p={n:i,x:z[0]+(Math.random()-.5)*z[2],y:z[1]+(Math.random()-.5)*z[3],...(n>=100?{side:i<=50?"palm":"back"}:{})};tries++;}while(pts.some(q=>Math.hypot((q.x-p.x)*1.25,q.y-p.y)<.075)&&tries<100);pts.push(p);}return pts;}
-function drawHand(el,field,clickable=false){const twoSided=settings.mode==="HARD"||settings.mode==="INFINITY";el.classList.toggle("back-side",twoSided&&side==="back");el.innerHTML="<svg class=\"hand-outline\" viewBox=\"0 0 400 560\" aria-hidden=\"true\"><defs><linearGradient id=\"handGlow\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#f2fff7\" stop-opacity=\".92\"/><stop offset=\"1\" stop-color=\"#b7ffd4\" stop-opacity=\".62\"/></linearGradient></defs><path d=\"M145 548 C139 525 133 494 128 463 C123 434 116 411 99 391 C83 372 64 356 49 337 C34 319 37 300 51 289 C64 279 79 286 94 300 L125 330 L119 167 C118 143 129 130 146 131 C163 132 170 145 171 168 L178 291 L181 78 C182 53 195 39 213 40 C232 41 241 55 241 80 L240 290 L251 104 C253 79 267 67 284 69 C303 71 311 87 308 111 L296 306 L316 167 C320 144 335 135 351 141 C369 147 374 164 368 188 L342 343 C334 393 316 431 292 462 C272 489 265 521 262 548 Z\" fill=\"rgba(183,255,212,.025)\" stroke=\"url(#handGlow)\" stroke-width=\"2.15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M128 367 C157 385 188 390 216 381 M171 292 C185 314 206 326 229 327 M241 290 C256 309 273 317 293 315 M146 431 C181 445 220 444 252 428\" fill=\"none\" stroke=\"#dfffee\" stroke-opacity=\".3\" stroke-width=\"1.25\" stroke-linecap=\"round\"/><path d=\"M145 548 Q203 555 262 548\" fill=\"none\" stroke=\"#dfffee\" stroke-opacity=\".35\" stroke-width=\"1.2\"/></svg>";field.filter(p=>!twoSided||p.side===side).forEach(p=>{const b=document.createElement("button");b.className="num"+(found.has(p.n)?" found":"");b.textContent=p.n;b.style.left=(p.x*100)+"%";b.style.top=(p.y*100)+"%";if(clickable)b.onclick=()=>socket.emit("number:tap",p.n);el.appendChild(b);});}
+const HAND_POLYGON=[[145,548],[128,463],[99,391],[49,337],[34,319],[37,300],[51,289],[64,279],[79,286],[94,300],[125,330],[119,167],[118,143],[129,130],[146,131],[163,132],[170,145],[171,168],[178,291],[181,78],[182,53],[195,39],[213,40],[232,41],[241,55],[241,80],[240,290],[251,104],[253,79],[267,67],[284,69],[303,71],[311,87],[308,111],[296,306],[316,167],[320,144],[335,135],[351,141],[369,147],[374,164],[368,188],[342,343],[334,393],[316,431],[292,462],[272,489],[265,521],[262,548]];
+function insideHand(x,y){let inside=false;for(let i=0,j=HAND_POLYGON.length-1;i<HAND_POLYGON.length;j=i++){const a=HAND_POLYGON[i],b=HAND_POLYGON[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside;}return inside;}
+function generateField(){
+ const n=count(),pts=[],minGap=n>=100?27:31;
+ for(let i=1;i<=n;i++){
+  let p=null,tries=0;
+  while(tries++<1600){
+   const x=42+Math.random()*326,y=55+Math.random()*475;
+   if(!insideHand(x,y))continue;
+   if(pts.some(q=>Math.hypot((q.x-x)*.92,q.y-y)<minGap))continue;
+   p={n:i,x:x/400,y:y/560,...(n>=100?{side:i<=50?"palm":"back"}:{})};break;
+  }
+  if(!p){
+   for(let y=70;y<540&&!p;y+=25)for(let x=45;x<365&&!p;x+=25){
+    if(insideHand(x,y)&&!pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*560-y)<minGap))p={n:i,x:x/400,y:y/560,...(n>=100?{side:i<=50?"palm":"back"}:{})};
+   }
+  }
+  if(!p)throw new Error("Не удалось разместить все числа внутри контура руки");
+  pts.push(p);
+ }
+ return pts;
+}
+function handSvgMarkup(extraClass=""){
+ return '<svg class="hand-outline '+extraClass+'" viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="handGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2fff7" stop-opacity=".96"/><stop offset=".52" stop-color="var(--accent)" stop-opacity=".9"/><stop offset="1" stop-color="#b7ffd4" stop-opacity=".72"/></linearGradient></defs><path d="M145 548 C139 525 133 494 128 463 C123 434 116 411 99 391 C83 372 64 356 49 337 C34 319 37 300 51 289 C64 279 79 286 94 300 L125 330 L119 167 C118 143 129 130 146 131 C163 132 170 145 171 168 L178 291 L181 78 C182 53 195 39 213 40 C232 41 241 55 241 80 L240 290 L251 104 C253 79 267 67 284 69 C303 71 311 87 308 111 L296 306 L316 167 C320 144 335 135 351 141 C369 147 374 164 368 188 L342 343 C334 393 316 431 292 462 C272 489 265 521 262 548 Z" fill="rgba(183,255,212,.025)" stroke="url(#handGlow)" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 367 C157 385 188 390 216 381 M171 292 C185 314 206 326 229 327 M241 290 C256 309 273 317 293 315 M146 431 C181 445 220 444 252 428" fill="none" stroke="var(--accent)" stroke-opacity=".42" stroke-width="1.25" stroke-linecap="round"/></svg>';
+}
+function drawHand(el,field,clickable=false){
+ const twoSided=settings.mode==="HARD"||settings.mode==="INFINITY";
+ el.classList.toggle("back-side",twoSided&&side==="back");
+ el.innerHTML=handSvgMarkup();
+ field.filter(p=>!twoSided||p.side===side).forEach(p=>{
+  const b=document.createElement(clickable?"button":"span");
+  b.className="num"+(found.has(p.n)?" found":"");
+  b.textContent=p.n;b.style.left=(p.x*100)+"%";b.style.top=(p.y*100)+"%";
+  if(clickable)b.onclick=()=>socket.emit("number:tap",p.n);
+  el.appendChild(b);
+ });
+}
+
 $("ready").onclick=()=>{if(!ownField.length){status("Сначала подготовь поле.");return;}socket.emit("player:ready");$("ready").disabled=true;status("Ожидаем готовность второго игрока…");};
 socket.on("room:created",async d=>{settings=d.settings;enterRoom(d.code);show("hostSettings");status("Комната создана. Отправь код другу.");await copyRoomCode();});
 socket.on("room:joined",d=>{settings=d.settings;enterRoom(d.code);show("hostSettings");document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===settings.mode));$("hiddenGoal").checked=settings.hidden;$("duration").value=settings.duration;$("autoPlace").checked=settings.placement==="AUTO";status("Ты в комнате. Подготовь поле.");});
@@ -333,13 +440,13 @@ socket.on("match:found",d=>{if(d?.code){roomCode=d.code;$("roomCode").textConten
   matchFound=true;searching=false;
   $("findOpponent").disabled=false;$("createRoom").disabled=false;
   clearTimeout(cinemaTimer);
-  const scene=$("searchCinematic");scene.classList.add("matched");void scene.offsetWidth;
+  const scene=resetCinema(true);scene.classList.remove("hidden");void scene.offsetWidth;
   $("searchStatus").textContent="Соперник найден. Соприкосновение…";
   cinemaTimer=setTimeout(()=>{
     scene.classList.add("hidden");
     $("findOpponent").disabled=false;hide("cancelSearch");hide("home");show("lobby");
     status("Соперник найден. Выберите режим, расставьте числа и нажмите ГОТОВ.");
-  },10000);
+  },15800);
 });
 socket.on("match:searching",()=>{
   $("searchStatus").textContent="Ищем второго игрока… заставка уже запущена.";
