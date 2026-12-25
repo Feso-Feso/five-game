@@ -471,6 +471,23 @@ body:before{background:radial-gradient(ellipse at center,transparent 30%,rgba(0,
 .search-cinematic .cinema-contact{fill:none!important;stroke:#effff5!important;stroke-width:1.5!important}
 .search-cinematic .cinema-volume,.search-cinematic .palm-crease{display:none!important}
 
+
+/* Final board sizing override: large, photo-free, frameless */
+#game .board,#ownBoard{
+ width:min(96vw,calc(92dvh * .45977),620px)!important;
+ height:auto!important;max-height:92dvh!important;aspect-ratio:400 / 870!important;
+ margin:0 auto!important;flex:0 0 auto!important;overflow:visible!important;
+ border:0!important;border-radius:0!important;outline:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+#game .board .hand-outline,#ownBoard .hand-outline,.mini-board .hand-outline{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ object-fit:fill!important;display:block!important;opacity:1!important;transform:none!important;
+}
+#game .board.back-side .hand-outline{transform:scaleX(-1)!important}
+#game .mini-board{aspect-ratio:400 / 870!important;border:0!important;border-radius:0!important;background:transparent!important}
+@media(max-height:700px){#game .board,#ownBoard{width:min(94vw,calc(86dvh * .45977),580px)!important;max-height:86dvh!important}}
+@media(max-width:480px){#game .board,#ownBoard{width:min(96vw,calc(92dvh * .45977),620px)!important;height:auto!important;max-height:92dvh!important;aspect-ratio:400 / 870!important}}
 </style></head><body><div id="searchCinematic" class="search-cinematic hidden" aria-live="polite">
 <div class="cinema-flare"></div><svg class="cinema-dust" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="cinema-whiteout"></div>
 <svg class="cinema-hands" viewBox="0 0 900 560" aria-hidden="true">
