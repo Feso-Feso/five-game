@@ -89,7 +89,7 @@ function applyLanguage(){
  if(typeof musicTracks!=="undefined"&&!musicTracks.length)$("trackName").textContent=t.radio;
  const mini=document.querySelector(".mini-title span");if(mini)mini.textContent=t.opponent;
 }
-$("language").onchange=applyLanguage;applyLanguage();
+$("language").onchange=applyLanguage;
 const palettes={mint:["#b7ffd4","rgba(183,255,212,.18)","#0a1110"],blue:["#9bbce8","rgba(155,188,232,.2)","#0a0e16"],violet:["#b8a6d8","rgba(184,166,216,.2)","#100d16"],amber:["#d8b98d","rgba(216,185,141,.2)","#15110b"],rose:["#d7a4b4","rgba(215,164,180,.2)","#160d12"],ice:["#b7cbd0","rgba(183,203,208,.2)","#0d1215"]};
 document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>{const p=palettes[b.dataset.theme];document.documentElement.style.setProperty("--accent",p[0]);document.documentElement.style.setProperty("--glow",p[1]);document.documentElement.style.setProperty("--panel",p[2]);});
 $("themeToggle").onclick=()=> $("themePanel").classList.toggle("hidden");
