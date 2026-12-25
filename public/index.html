@@ -488,6 +488,13 @@ body:before{background:radial-gradient(ellipse at center,transparent 30%,rgba(0,
 #game .mini-board{aspect-ratio:400 / 870!important;border:0!important;border-radius:0!important;background:transparent!important}
 @media(max-height:700px){#game .board,#ownBoard{width:min(94vw,calc(86dvh * .45977),580px)!important;max-height:86dvh!important}}
 @media(max-width:480px){#game .board,#ownBoard{width:min(96vw,calc(92dvh * .45977),620px)!important;height:auto!important;max-height:92dvh!important;aspect-ratio:400 / 870!important}}
+
+/* Refined hand silhouette and reliable manual placement */
+#ownBoard .num.manual{touch-action:none!important;cursor:grab!important;z-index:5!important;pointer-events:auto!important}
+#ownBoard .num.manual:active{cursor:grabbing!important}
+#game .board .num{pointer-events:auto!important}
+.hand-outline .hand-silhouette{fill:color-mix(in srgb,var(--accent) 2%,transparent);stroke:var(--accent);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--glow))}
+.hand-outline .hand-creases{fill:none;stroke:var(--accent);stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:.42}
 </style></head><body><div id="searchCinematic" class="search-cinematic hidden" aria-live="polite">
 <div class="cinema-flare"></div><svg class="cinema-dust" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="cinema-whiteout"></div>
 <svg class="cinema-hands" viewBox="0 0 900 560" aria-hidden="true">
@@ -630,7 +637,7 @@ $("trackPlay").onclick=()=>{if(!$("radioAudio").src){if(musicTracks.length)playT
 $("trackPrev").onclick=()=>{if(!musicTracks.length)return;musicIndex=(musicIndex-1+musicTracks.length)%musicTracks.length;playTrack();};
 $("trackNext").onclick=()=>{if(!musicTracks.length)return;musicIndex=(musicIndex+1)%musicTracks.length;playTrack();};
 $("radioAudio").onended=()=>{if(musicTracks.length){musicIndex=(musicIndex+1)%musicTracks.length;playTrack();}};
-function makeDraggable(board,field){board.querySelectorAll(".num").forEach(el=>{el.classList.add("manual");el.onpointerdown=e=>{if(settings.placement==="AUTO")return;e.preventDefault();const point=field.find(p=>p.n===Number(el.textContent));if(!point)return;el.setPointerCapture(e.pointerId);const move=ev=>{const r=board.getBoundingClientRect(),nx=Math.max(.04,Math.min(.96,(ev.clientX-r.left)/r.width)),ny=Math.max(.04,Math.min(.96,(ev.clientY-r.top)/r.height));if(!insideHand(nx*400,ny*560,12))return;point.x=nx;point.y=ny;el.style.left=(nx*100)+"%";el.style.top=(ny*100)+"%";};const up=()=>{el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);socket.emit("field:submit",field);};el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);};});}
+function makeDraggable(board,field){board.querySelectorAll(".num").forEach(el=>{el.classList.add("manual");el.onpointerdown=e=>{if(settings.placement==="AUTO")return;e.preventDefault();const point=field.find(p=>p.n===Number(el.textContent));if(!point)return;el.setPointerCapture(e.pointerId);const move=ev=>{const r=board.getBoundingClientRect(),nx=Math.max(.04,Math.min(.96,(ev.clientX-r.left)/r.width)),ny=Math.max(.04,Math.min(.96,(ev.clientY-r.top)/r.height));if(!insideHand(nx*400,ny*870,12))return;point.x=nx;point.y=ny;el.style.left=(nx*100)+"%";el.style.top=(ny*100)+"%";};const up=()=>{el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);socket.emit("field:submit",field);};el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);};});}
 const prepareButtonHandler=()=>{settings.placement=$("autoPlace").checked?"AUTO":"MANUAL";ownField=generateField();drawHand($("ownBoard"),ownField);show("fieldPreview");socket.emit("field:submit",ownField);status(tr("prepareStatus"));if(settings.placement==="MANUAL")makeDraggable($("ownBoard"),ownField);};
 $("prepare").onclick=prepareButtonHandler;
 $("reshuffle").onclick=()=>{$("prepare").click();};
@@ -638,8 +645,7 @@ const originalStartHandler=null;
 function drawMini(){
  if(!opponentField.length)return;
  const mini=$("miniBoard");mini.innerHTML=handSvgMarkup();
- const twoSided=settings.mode==="HARD"||settings.mode==="INFINITY";
- opponentField.filter(p=>!twoSided||p.side===opponentSide).forEach(p=>{
+ opponentField.forEach(p=>{
   const n=document.createElement("span");n.className="num"+(p.n<=opponentFound?" found":"");
   n.textContent=p.n;n.style.left=(p.x*100)+"%";n.style.top=(p.y*100)+"%";mini.appendChild(n);
  });
@@ -767,11 +773,11 @@ function generateField(){
    const x=28+Math.random()*344,y=240+Math.random()*610;
    if(!insideHand(x,y,edgeMargin))continue;
    if(pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*870-y)<minGap))continue;
-   p={n:i,x:x/400,y:y/870,...(n>=100?{side:i<=50?"palm":"back"}:{})};break;
+   p={n:i,x:x/400,y:y/870};break;
   }
   if(!p){
    for(let y=255;y<855&&!p;y+=10)for(let x=28;x<372&&!p;x+=10){
-    if(insideHand(x,y,edgeMargin+2)&&!pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*870-y)<minGap))p={n:i,x:x/400,y:y/870,...(n>=100?{side:i<=50?"palm":"back"}:{})};
+    if(insideHand(x,y,edgeMargin+2)&&!pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*870-y)<minGap))p={n:i,x:x/400,y:y/870};
    }
   }
   if(!p)throw new Error("Не удалось разместить числа внутри контура руки");
@@ -792,11 +798,9 @@ function handSvgMarkup(extraClass=""){
  return '<svg class="hand-outline '+extraClass+'" viewBox="0 0 400 870" role="img" aria-label="Контур ладони" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="handStroke" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".95"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".62"/></linearGradient></defs><path class="hand-silhouette" d="'+d+'"/><g class="hand-creases"><path d="M142 540 C174 558 218 563 258 543 M116 594 C151 619 206 631 270 603 M138 672 C174 690 220 690 258 672 M145 343 Q160 355 178 351 M211 300 Q229 311 248 301 M291 353 Q309 365 328 354 M339 475 Q349 488 353 501 M88 465 Q103 477 116 494"/></g></svg>';
 }
 function drawHand(el,field,clickable=false){
- const twoSided=settings.mode==="HARD"||settings.mode==="INFINITY";
- const visibleSide=clickable?opponentSide:side;
- el.classList.toggle("back-side",twoSided&&visibleSide==="back");
+ el.classList.remove("back-side");
  el.innerHTML=handSvgMarkup();
- field.filter(p=>!twoSided||p.side===visibleSide).forEach(p=>{
+ field.forEach(p=>{
   const b=document.createElement(clickable?"button":"span");
   b.className="num"+(found.has(p.n)?" found":"");
   b.textContent=p.n;b.style.left=(p.x*100)+"%";b.style.top=(p.y*100)+"%";
@@ -896,11 +900,11 @@ socket.on("match:searching",()=>{
 socket.on("room:update",r=>{lastRoomSnapshot=r;if(ownField.length&&r.players?.length&&r.players.every(p=>!p.hasField)){ownField=[];hide("fieldPreview");$("ready").disabled=false;status(tr("newSettings"));}if(r.settings){settings=r.settings;document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===settings.mode));$("hiddenGoal").checked=settings.hidden;$("duration").value=settings.duration;$("autoPlace").checked=settings.placement==="AUTO";} $("players").textContent=r.players.map((p,i)=>(p.name||tr("player")+" "+(i+1))+" — "+(p.ready?tr("readyState"):tr("notReady"))+(p.hasField?" · "+tr("fieldReady"):"")).join("  |  ");if(r.players.length===2)status(tr("roomReady"));});
 socket.on("app:error",m=>{const keys={"Комната не найдена. Проверь код.":"notFound","Комната уже заполнена или матч начался.":"fullRoom","Игровое поле не прошло проверку.":"fieldInvalid","Сначала подготовь игровое поле.":"needField"};const message=keys[m]?tr(keys[m]):m;status(message);$("gameStatus").textContent=message;});
 socket.on("match:countdown",d=>{hide("lobby");show("game");$("target").textContent=String(d.seconds);$("gameStatus").textContent=tr("getReady");});socket.on("match:pleasant",()=>{$("target").textContent="";$("gameStatus").textContent=tr("pleasant");});
-socket.on("match:start",d=>{settings=d.settings;opponentField=d.opponentField||[];ownField=d.ownField||ownField;side="palm";opponentSide="palm";$("opponentMiniPanel").classList.remove("peek-open");$("opponentPeek").setAttribute("aria-expanded","false");$("opponentPeek").setAttribute("aria-label",tr("showPeek"));$("flip").classList.toggle("hidden",!(settings.mode==="HARD"||settings.mode==="INFINITY"));$("flip").textContent=tr("flipBack");found.clear();next=1;opponentFound=0;started=Date.now();$("gameMode").textContent=settings.mode;updateTarget();drawHand($("opponentBoard"),opponentField,true);drawMini();$("gameStatus").textContent=tr("gameReady");clearInterval(tick);tick=setInterval(()=>{const ms=Date.now()-started;$("timer").textContent=new Date(ms).toISOString().slice(14,19)+"."+Math.floor(ms%1000/100);},100);});
+socket.on("match:start",d=>{settings=d.settings;opponentField=d.opponentField||[];ownField=d.ownField||ownField;side="palm";opponentSide="palm";$("opponentMiniPanel").classList.remove("peek-open");$("opponentPeek").setAttribute("aria-expanded","false");$("opponentPeek").setAttribute("aria-label",tr("showPeek"));$("flip").classList.add("hidden");$("flip").textContent=tr("flipBack");found.clear();next=1;opponentFound=0;started=Date.now();$("gameMode").textContent=settings.mode;updateTarget();drawHand($("opponentBoard"),opponentField,true);drawMini();$("gameStatus").textContent=tr("gameReady");clearInterval(tick);tick=setInterval(()=>{const ms=Date.now()-started;$("timer").textContent=new Date(ms).toISOString().slice(14,19)+"."+Math.floor(ms%1000/100);},100);});
 function updateTarget(){$("target").textContent=settings.hidden?"—":next;$("progress").textContent=found.size+" "+tr("found");}
 socket.on("number:correct",d=>{found.add(next);next=d.next;drawHand($("opponentBoard"),opponentField,true);updateTarget();$("gameStatus").textContent="";});
 socket.on("number:wrong",()=>{const board=$("opponentBoard");board.animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:160});board.style.background="#241014";setTimeout(()=>board.style.background="#070707",450);});
-$("flip").onclick=()=>{if(settings.mode!=="HARD"&&settings.mode!=="INFINITY")return;side=side==="palm"?"back":"palm";socket.emit("player:side",side);$("flip").textContent=side==="palm"?tr("flipBack"):tr("flipPalm");drawHand($("opponentBoard"),opponentField,true);};
+$("flip").onclick=()=>{};
 
 socket.on("player:complete",d=>$("gameStatus").textContent="Готово за "+(d.elapsedMs/1000).toFixed(2)+" сек.");
 socket.on("match:finished",d=>{clearInterval(tick);hide("game");show("results");const sorted=[...d.results].sort((a,b)=>a.elapsedMs-b.elapsedMs);$("winner").textContent=d.reason==="time"?tr("timeUp"):sorted[0].name+tr("faster");$("resultRows").innerHTML=d.results.map(p=>"<p>"+p.name+": "+p.found+tr("resultFound")+(p.elapsedMs/1000).toFixed(2)+tr("errors")+p.errors+"</p>").join("");});
