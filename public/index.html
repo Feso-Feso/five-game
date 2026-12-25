@@ -256,7 +256,8 @@ function buildCinemaSparks(scene){
 }
 function resetCinema(found=false){
   const old=$("searchCinematic"),fresh=old.cloneNode(true);old.replaceWith(fresh);
-  fresh.classList.remove("hidden","done","matched");\n  buildCinemaSparks(fresh);
+  fresh.classList.remove("hidden","done","matched");
+  buildCinemaSparks(fresh);
   if(found)fresh.classList.add("done","matched");
   $("cinemaWait").textContent=found?"СОПЕРНИК НАЙДЕН":"ПОИСК СОПЕРНИКА";
   return fresh;
