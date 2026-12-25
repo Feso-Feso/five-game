@@ -127,7 +127,7 @@ function endWalkie(){pttDown=false;$("walkie").textContent="PTT";if(localStream)
 $("walkie").onpointerdown=e=>{e.preventDefault();beginWalkie();};$("walkie").onpointerup=endWalkie;$("walkie").onpointerleave=endWalkie;$("walkie").onpointercancel=endWalkie;
 socket.on("rtc:signal",async m=>{try{const pc=await getRtc();if(m.description){await pc.setRemoteDescription(m.description);if(m.description.type==="offer"){if(!localStream)localStream=await navigator.mediaDevices.getUserMedia({audio:true});localStream.getAudioTracks().forEach(t=>{t.enabled=false;pc.addTrack(t,localStream);});const answer=await pc.createAnswer();await pc.setLocalDescription(answer);socket.emit("rtc:signal",{description:pc.localDescription});}}else if(m.candidate)await pc.addIceCandidate(m.candidate);}catch(e){$("voiceStatus").textContent="Не удалось установить голосовую связь.";}});const show=id=>$(id).classList.remove("hidden");const hide=id=>$(id).classList.add("hidden");const status=(s)=>$("lobbyStatus").textContent=s;const count=()=>settings.mode==="LIGHT"?30:settings.mode==="STRONG"?50:100;
 function enterRoom(code){roomCode=code;$("roomCode").textContent=code;hide("home");show("lobby");}
-$("showJoin").onclick=()=>show("joinBox");
+
 let searching=false,matchFound=false,searchSentSocketId=null,cinemaTimer=null;
 function resetCinema(found=false){
   const old=$("searchCinematic"),fresh=old.cloneNode(true);old.replaceWith(fresh);
@@ -188,7 +188,7 @@ $("autoPlace").onchange=()=>{settings.placement=$("autoPlace").checked?"AUTO":"M
 function syncSettings(){socket.emit("room:settings",settings);}
 async function copyRoomCode(){
   const value=String(roomCode||$("roomCode").textContent||"").trim();
-  if(!/^\\d{6}$/.test(value)){$("lobbyStatus").textContent="Код комнаты ещё не получен от сервера.";return false;}
+  if(!/^\d{6}$/.test(value)){$("lobbyStatus").textContent="Код комнаты ещё не получен от сервера.";return false;}
   try{
     if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);
     else {const t=document.createElement("textarea");t.value=value;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();if(!ok)throw new Error("copy failed");}
@@ -199,8 +199,8 @@ async function copyRoomCode(){
 $("copyCode").onclick=copyRoomCode;
 function generateField(){const n=count(),pts=[];const zones=[[.5,.18,.27,.15],[.5,.39,.38,.16],[.5,.64,.34,.19],[.5,.86,.27,.09]];for(let i=1;i<=n;i++){let p,tries=0;do{const z=zones[Math.floor(Math.random()*zones.length)];p={n:i,x:z[0]+(Math.random()-.5)*z[2],y:z[1]+(Math.random()-.5)*z[3]};tries++;}while(pts.some(q=>Math.hypot((q.x-p.x)*1.25,q.y-p.y)<.075)&&tries<100);pts.push(p);}return pts;}
 function drawHand(el,field,clickable=false){el.innerHTML='<svg class="hand-outline" viewBox="0 0 300 390" aria-hidden="true"><path d="M92 355 Q55 345 54 305 L43 230 Q38 207 52 201 Q67 195 74 220 L91 272 L81 91 Q80 66 96 65 Q113 64 115 89 L121 220 L127 44 Q128 19 145 20 Q164 21 163 47 L163 213 L176 65 Q178 42 195 45 Q213 48 210 72 L201 225 L221 117 Q226 94 242 101 Q258 108 250 133 L233 264 Q226 333 183 356 Z" fill="none" stroke="#f4f4f4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';field.forEach(p=>{const b=document.createElement("button");b.className="num"+(found.has(p.n)?" found":"");b.textContent=p.n;b.style.left=(p.x*100)+"%";b.style.top=(p.y*100)+"%";if(clickable)b.onclick=()=>socket.emit("number:tap",p.n);el.appendChild(b);});}
-$("prepare").onclick=()=>{ownField=generateField();drawHand($("ownBoard"),ownField);show("fieldPreview");socket.emit("field:submit",ownField);status("Поле готово. Дождись второго игрока и нажми READY.");};
-$("ready").onclick=()=>{socket.emit("player:ready");$("ready").disabled=true;status("Ожидаем готовность второго игрока…");};
+
+$("ready").onclick=()=>{if(!ownField.length){status("Сначала подготовь поле.");return;}socket.emit("player:ready");$("ready").disabled=true;status("Ожидаем готовность второго игрока…");};
 socket.on("room:created",async d=>{settings=d.settings;enterRoom(d.code);show("hostSettings");status("Комната создана. Отправь код другу.");await copyRoomCode();});
 socket.on("room:joined",d=>{settings=d.settings;enterRoom(d.code);show("hostSettings");document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===settings.mode));$("hiddenGoal").checked=settings.hidden;$("duration").value=settings.duration;$("autoPlace").checked=settings.placement==="AUTO";status("Ты в комнате. Подготовь поле.");});
 socket.on("match:found",d=>{if(d?.code){roomCode=d.code;$("roomCode").textContent=d.code;}
