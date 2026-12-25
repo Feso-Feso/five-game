@@ -106,7 +106,7 @@ io.on("connection", socket => {
     const i=matchmakingQueue.findIndex(x=>x.id===socket.id);
     if(i>=0) matchmakingQueue.splice(i,1);
   });
-  socket.on("room:create", ({ name, settings } = {}) {
+  socket.on("room:create", ({ name, settings } = {}) => {
     let roomCode; do { roomCode = code(); } while (rooms.has(roomCode));
     const room = { code: roomCode, settings: cleanSettings(settings), phase: "lobby", players: [] };
     room.players.push({ id: socket.id, name: String(name || "Player 1").slice(0, 20), ready: false, field: null, found: 0, errors: 0 });
@@ -123,7 +123,7 @@ io.on("connection", socket => {
   });
   socket.on("room:settings", settings => {
     const room = rooms.get(socket.data.roomCode); if (!room || room.phase !== "lobby") return;
-    const player = getPlayer(room, socket.id); if (!player || room.players[0].id !== socket.id) return;
+    const player = getPlayer(room, socket.id); if (!player) return;
     room.settings = cleanSettings(settings);
     room.players.forEach(p => { p.ready = false; p.field = null; });
     emitRoom(room);
