@@ -135,7 +135,7 @@ io.on("connection", socket => {
     const p = getPlayer(room, socket.id); if (!p) return;
     const count = MODES[room.settings.mode];
     if (!validField(field, count)) return fail(socket, "Игровое поле не прошло проверку.");
-    p.field = field.map(({n,x,y}) => ({n,x,y})); p.ready = false; emitRoom(room);
+    p.field = field.map(({n,x,y,side}) => ({n,x,y,...(side ? {side} : {})})); p.ready = false; emitRoom(room);
   });
   socket.on("player:ready", () => {
     const room = rooms.get(socket.data.roomCode); if (!room || room.phase !== "lobby" || room.players.length !== 2) return;
