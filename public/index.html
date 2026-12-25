@@ -630,7 +630,7 @@ const HAND_POLYGON=[[150,860],[145,815],[133,770],[119,724],[108,678],[96,632],[
 function pointSegmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/len)):0;return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));}
 function insideHand(x,y,margin=12){let inside=false,min=Infinity;for(let i=0,j=HAND_POLYGON.length-1;i<HAND_POLYGON.length;j=i++){const a=HAND_POLYGON[i],b=HAND_POLYGON[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside;min=Math.min(min,pointSegmentDistance(x,y,a[0],a[1],b[0],b[1]));}return inside&&min>=margin;}
 function generateField(){
- const n=count(),pts=[],minGap=n>=100?22:n>=50?29:34,edgeMargin=n>=100?18:25;
+ const n=count(),pts=[],minGap=n>=100?11:n>=50?17:24,edgeMargin=n>=100?10:n>=50?14:20;
  for(let i=1;i<=n;i++){
   let p=null,tries=0;
   while(tries++<5000){
