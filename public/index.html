@@ -442,22 +442,25 @@ body:before{background:radial-gradient(ellipse at center,transparent 30%,rgba(0,
 .search-cinematic .cinema-flare,.search-cinematic .cinema-whiteout,.search-cinematic .cinema-dust{opacity:0}
 
 
-/* Restore the seven-steps-back hand reference and board proportions */
+/* Photo-free hand outline, enlarged board, no surrounding frame */
 #game .board,#ownBoard{
- width:min(94vw,calc(94dvh * .46),560px)!important;
- height:min(94dvh,1100px)!important;
- aspect-ratio:.46!important;
- margin:0 auto!important;overflow:hidden!important;
- background:#000!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ width:min(96vw,calc(92dvh * .45977),620px)!important;
+ height:auto!important;max-height:92dvh!important;aspect-ratio:400 / 870!important;
+ margin:0 auto!important;flex:0 0 auto!important;overflow:visible!important;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
 }
 #game .board .hand-outline,#ownBoard .hand-outline,.mini-board .hand-outline{
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
- object-fit:fill!important;object-position:center!important;transform:none!important;
- display:block!important;opacity:.82!important;filter:none!important;
+ display:block!important;object-fit:fill!important;transform:none!important;
+ z-index:0!important;pointer-events:none!important;opacity:1!important;overflow:visible!important;
 }
+.hand-outline .hand-silhouette{fill:color-mix(in srgb,var(--accent) 3%,transparent);stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px var(--glow))}
+.hand-outline .hand-creases{fill:none;stroke:var(--accent);stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
 #game .board.back-side .hand-outline{transform:scaleX(-1)!important}
-#game .mini-board{aspect-ratio:.46!important}
-#game .mini-board .hand-outline{object-fit:fill!important;transform:none!important}
+#game .mini-board{aspect-ratio:400 / 870!important;border:0!important;background:transparent!important}
+#game .mini-board .hand-outline{object-fit:fill!important}
+@media(max-height:700px){#game .board,#ownBoard{width:min(94vw,calc(86dvh * .45977),580px)!important;max-height:86dvh!important}}
+@media(max-width:480px){#game .board,#ownBoard{width:min(96vw,calc(92dvh * .45977),620px)!important;max-height:92dvh!important}}
 @media(max-width:480px){
  #game .board,#ownBoard{width:min(94vw,calc(94dvh * .46))!important;height:94dvh!important;aspect-ratio:.46!important}
 }
@@ -760,9 +763,16 @@ function generateField(){
  return pts;
 }
 let handGradientId=0;
-const HAND_REFERENCE_IMAGE="data:image/webp;base64,UklGRmwHAABXRUJQVlA4IGAHAADwcwCdASpoAfgBPwGAvFYrKDskotOJU2AgCWlu8lX92Gv6+5z09IPuTn286zBS+OV2nMI+lMa6oi+QeBUX+NKnoJbNKCYmY/oCWlPhRfIPAplTOE0TPaVoiYiLW+XQ3GlT0EqK4hZZVMUmRU9rEUfALv1j+Utc5ZYpWJ2yoUEtmlBMmMKZzZUmUvwITPewsapSl6Iw/yJNYmXpzeVHOPAqL/HRg9Hc7NF5iagm9PZrbHtW8SWWNnQyov8aUy1Tsk4yLjI6TNKKE4nZXEWnkDBYpNcJXoqKZpRWBUX8hfH8QMlHVfqsxGgCmJKI1NLE6E5fIdZ8p6gPbKnn4gWMzy8BEMhNJPDN9F6ykGTVgpWaePYX52cVrEeI8G8xJFBLZpP6+sCZukgAIhb2wAhF1xfNE3bba/la+33eBRIDPnZ7drB/Bi9Zossa3gHgxVa8fQePmcBK19FnkGAonQA5bCifBFFccoeXLhTDHVOUPWxGL6dH/d40mOtUZd8JyPxHzow/yQ6y9DN+WAsxABW9MY3fDExXXqEggXSjGDtD7QZ57qVxlPbCGPEPCvMaGOCfbxiGmigqDgcHuRfqxL1zop6CWqdDNZ4zyNBVpwDDpOarV7cwLbSJpGF1zKWcYhYBSN8HLE7ZT+R2d3gFwAuVoeHbjts000eCuDbv1V3a+n2BsnRB4o+9Yx2JA2kie3EkC8jUsFheBZBTPTlowDO6qpq9a5Hr/u7sfhKN5oSVmHhWiqGBUX+xW9WOmoMqttqKB7BMn9hlRr+tHFE0g6eRaQFhIQoKxnuHBqRJ4Bi1IJbN1DVRAEnRsGh3YqjFpT0+ySNJX1ierTMA4aAzYN0D+aYcUj83rxin8aVP22mAF4jOF/wmyGnkIb8aNDoZIwEhkKoHjw3ejxTorWPAqL/Gr/OnvShsDFNxkRmdNCnte7dp3n9Pxb+lT876JyHReFRf40qel/7fBuoGdxHWf9jQeAZQ9ZXjkZew39CJPs8dsal/jSp6Cdycx1JEKBI2kEtXShncTDHbTtlPL+9q2aUFPQS2qHMHKWO5bkbhMEHh4tCJclzEcJojXVEXyDwKjAVfBJT4czFyqXyWzSgp6CWtEVMgvuuDAEsu8g8Cov8aVPSDiIXwVsI3FBUX+NKnoJbSn1INJpQU9BLZpQVflRf40qegls0oKwpRdtBLZpQU9BLZpQVR0X+NKnoJbNKCsKSqIvkHgVF/jSp6CWzSgp6CWzSgp6CWzSgp58AA/vzwpndNAvau+rEYRBu4L29z3BdcNC1jxWdTa3fv6skreHV3yBU+8LyBh5N1n7hVflLJ6xNLnMrOD/RqvTDWpyS6XHMPSlh5AUp2rXLdHH4TSN1Ezg7/KlkwOCOysehv4iUgTN9Cv04nyBue8OYRHg7GIXiukSlKSOxBJQnOw5KSlbZkEMhD57NPixvJ7w4Gwq9Sc/HOmjAd4tXbnFTCrsb898QtbIblpGAigXoOQY+9fJh4ip4+q2PUKe2a21P9MQuCpUNms0462gouBl8E9FAoHs9fJ0F8bRw2ow+iD3seyaOPvdEwK1Md5TffwYulD0liiN8/uuTfyuCKWnt/X6cJ3+Mt1hvXFv90zCf5dBSFsVir32PplA9W2/h1u4d04ADgrb9DyyZXoCYlo2fkCcvotgG1Y/aPLiqAY+7LYPRsAi/WVgIa+n1uRYP7lMVFsAYeS3jPqtHCQTS/qKnuINp3Mrg8o8n90utreSefidcU2a8+qXbB8XGXiapgV/TU8x49Mk0+jG42EYfD7BqVzioHEoN4usOGFfZsPA5PQHvxv8D98Yft2f8vFaPHa8nhb3ZyYAadNk+RJ0ExpEGGIPUbglqAAbWGZs5t5QbJNTsX3EpGLyK/nACw5fT2b4YwccyBc4woBEa8w+gZ1gwOoHn6qx+v9TuQljxr1c6UDjpFVJJmYY0uBizISHEf/u4akEYA3KHXeW7YBnKTQMHzJ4hBH2ztygAdYsA5ymgtsnZO1gQluJ3F0rjCy2K5HB+Uzp2CGQmxc3V0KegZWFUidz8fAGAhcJUK41av2bU/zWHXTcmKpckJcsTqzaneC9LNUfKffPbDFUyvGBuQLOtc+SkikH9yRHh9Xd7xT6wX06ct2wucdTVzw9h0TXUXA4zbKCvzg1UixDXypoQfHda4MJgW66NZ5vtDC0UctHHyG+swRhQGkzW73qYlyWueY/EpQ4onniqXUeviT6gW4U9A2UsBrd/HrFN/8PwM/TEPkI+A4l9nY7kvp3FV8aCcgA9n9eCILTAD2K39ArPk/2CGH7EknQLDqOglZPt9/BY8T9Z9SWpTdP3LyS41a6EyZLEoIw+Lef4aumSXdeqPOHVvRq78u7Pse+H4Zye+cpD6rMoBCrfi/j9PaeoUgZxp9RTFfsnXxCbgXIBV+yboJAtGMUePq+0HoQT4M093vRK1iSfBXxsQMmslkrdIB+vwHWVaYGmOeYXeJSoBwj5K03lADxDPmDPxI3jkIoMZPUVcW5gAAAAAAAAA";
 function handSvgMarkup(extraClass=""){
- return '<img class="hand-outline '+extraClass+'" src="'+HAND_REFERENCE_IMAGE+'" alt="" aria-hidden="true" draggable="false">';
+ const pts=HAND_POLYGON;
+ let d="M"+pts[0][0]+" "+pts[0][1];
+ for(let i=0;i<pts.length;i++){
+  const a=pts[i],b=pts[(i+1)%pts.length];
+  const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+  d+=" Q"+a[0]+" "+a[1]+" "+mx+" "+my;
+ }
+ d+=" Z";
+ return '<svg class="hand-outline '+extraClass+'" viewBox="0 0 400 870" role="img" aria-label="Контур ладони" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="handStroke" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".95"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".62"/></linearGradient></defs><path class="hand-silhouette" d="'+d+'"/><g class="hand-creases"><path d="M142 540 C174 558 218 563 258 543 M116 594 C151 619 206 631 270 603 M138 672 C174 690 220 690 258 672 M145 343 Q160 355 178 351 M211 300 Q229 311 248 301 M291 353 Q309 365 328 354 M339 475 Q349 488 353 501 M88 465 Q103 477 116 494"/></g></svg>';
 }
 function drawHand(el,field,clickable=false){
  const twoSided=settings.mode==="HARD"||settings.mode==="INFINITY";
