@@ -834,12 +834,12 @@ function generateField(){
   [[115,192,275,445],n>=100?10:n>=50?5:3],
   [[185,260,230,445],n>=100?12:n>=50?6:4],
   [[245,340,300,490],n>=100?10:n>=50?5:3],
-  [[325,365,430,520],n>=100?2:1],
+  [[318,370,430,530],n>=100?2:1,11],
   [[65,310,500,850],n>=100?58:n>=50?29:16]
  ];
- for(const [box,quota] of zones){
-  const left=spreadCandidates(fieldCandidates(box,7,edge),quota,placed,gap);
-  if(left)spreadCandidates(fieldCandidates(box,5,edge),left,placed,Math.max(14,gap-2));
+ for(const [box,quota,zoneEdge=edge] of zones){
+  const left=spreadCandidates(fieldCandidates(box,7,zoneEdge),quota,placed,gap);
+  if(left)spreadCandidates(fieldCandidates(box,5,zoneEdge),left,placed,Math.max(14,gap-2));
  }
  if(placed.length<n){
   let remaining=n-placed.length;
