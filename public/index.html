@@ -369,16 +369,31 @@ body:before{background:radial-gradient(ellipse at center,transparent 30%,rgba(0,
 .cinema-weave{stroke-width:1.55;filter:drop-shadow(0 0 4px rgba(243,255,248,.7)) drop-shadow(0 0 11px rgba(183,255,212,.28));}
 .cinema-contact{filter:drop-shadow(0 0 8px rgba(255,255,255,.9)) drop-shadow(0 0 22px rgba(183,255,212,.45));}
 @keyframes cinemaInnerBreath{0%{opacity:.42;transform:scale(.94)}100%{opacity:1;transform:scale(1.08)}}
+
+/* Volumetric luminous hands, inspired by the supplied reference */
+.search-cinematic{background:radial-gradient(ellipse at 50% 46%,rgba(13,50,73,.34) 0%,rgba(4,13,24,.92) 43%,#010205 78%)}
+.search-cinematic:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 54%,rgba(37,111,151,.14),transparent 54%),linear-gradient(180deg,rgba(0,0,0,.18),transparent 28%,transparent 72%,rgba(0,0,0,.7));z-index:1}
+.cinema-hands{z-index:2;filter:drop-shadow(0 0 18px rgba(62,173,225,.12))}
+.cinema-volume{fill:none;stroke:url(#handVolume);stroke-width:27;stroke-linecap:round;stroke-linejoin:round;opacity:.72;filter:url(#handBloom);stroke-dasharray:none;stroke-dashoffset:0}
+.cinema-thread{stroke:url(#handEdge)!important;stroke-width:2.35!important;filter:drop-shadow(0 0 3px rgba(217,247,255,.95)) drop-shadow(0 0 10px rgba(92,197,245,.62)) drop-shadow(0 0 19px rgba(242,125,190,.25))!important}
+.finger-detail{stroke:#bcecff!important;stroke-width:1.45!important;opacity:0;filter:drop-shadow(0 0 4px rgba(123,211,255,.8))!important}
+.palm-crease{fill:none;stroke:url(#handEdge);stroke-width:1.35;stroke-linecap:round;opacity:0;filter:drop-shadow(0 0 5px rgba(111,201,245,.75));animation:detailIn 1.2s ease 3.35s forwards}
+.search-cinematic:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(80,175,218,.12),transparent 57%);opacity:.85;animation:cinemaInnerBreath 5s ease-in-out infinite alternate}
+
 </style></head><body><div id="searchCinematic" class="search-cinematic hidden" aria-live="polite">
 <div class="cinema-flare"></div><svg class="cinema-dust" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="cinema-whiteout"></div>
-<svg class="cinema-hands" viewBox="0 0 900 560" aria-hidden="true">
+<svg class="cinema-hands" viewBox="0 0 900 560" aria-hidden="true"><defs><linearGradient id="handEdge" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6bdcff"/><stop offset="28%" stop-color="#e7fbff"/><stop offset="53%" stop-color="#ff9bcf"/><stop offset="76%" stop-color="#b6eaff"/><stop offset="100%" stop-color="#5abde9"/></linearGradient><linearGradient id="handVolume" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#56bfe9" stop-opacity=".04"/><stop offset="48%" stop-color="#9bdfff" stop-opacity=".42"/><stop offset="70%" stop-color="#f38bc4" stop-opacity=".3"/><stop offset="100%" stop-color="#5bc9f5" stop-opacity=".03"/></linearGradient><filter id="handBloom" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="10"/></filter></defs>
 <g class="cinema-left">
+<path class="cinema-volume" d="M-35 382 C70 382 153 384 218 374 C257 368 286 348 311 319 C333 293 352 264 369 239 C380 223 398 219 410 230 C422 241 416 258 406 274 C390 300 371 324 354 346 C382 322 414 289 440 266 C454 254 473 256 481 270 C489 285 478 301 465 315 C442 340 414 365 389 385 C421 364 450 341 478 326 C495 317 512 324 515 340 C518 356 502 370 486 383 C457 406 429 426 402 443 C431 431 457 417 480 411 C498 406 511 418 505 435 C500 451 480 461 462 470 C401 500 334 514 258 512 C145 509 54 490 -35 466 Z"/>
 <path class="cinema-thread" d="M-35 382 C70 382 153 384 218 374 C257 368 286 348 311 319 C333 293 352 264 369 239 C380 223 398 219 410 230 C422 241 416 258 406 274 C390 300 371 324 354 346 C382 322 414 289 440 266 C454 254 473 256 481 270 C489 285 478 301 465 315 C442 340 414 365 389 385 C421 364 450 341 478 326 C495 317 512 324 515 340 C518 356 502 370 486 383 C457 406 429 426 402 443 C431 431 457 417 480 411 C498 406 511 418 505 435 C500 451 480 461 462 470 C401 500 334 514 258 512 C145 509 54 490 -35 466 Z"/>
 <path class="finger-detail" d="M310 318 C344 292 373 258 397 231 M353 346 C391 315 426 282 463 260 M389 385 C424 357 463 332 498 319 M402 443 C435 423 468 404 493 397"/>
+<path class="palm-crease" d="M276 410 C322 391 361 397 399 421 M302 454 C345 438 379 447 411 464 M328 483 C361 472 393 479 423 488"/>
 </g>
 <g class="cinema-right">
+<path class="cinema-volume" d="M935 382 C830 382 747 384 682 374 C643 368 614 348 589 319 C567 293 548 264 531 239 C520 223 502 219 490 230 C478 241 484 258 494 274 C510 300 529 324 546 346 C518 322 486 289 460 266 C446 254 427 256 419 270 C411 285 422 301 435 315 C458 340 486 365 511 385 C479 364 450 341 422 326 C405 317 388 324 385 340 C382 356 398 370 414 383 C443 406 471 426 498 443 C469 431 443 417 420 411 C402 406 389 418 395 435 C400 451 420 461 438 470 C499 500 566 514 642 512 C755 509 846 490 935 466 Z"/>
 <path class="cinema-thread" d="M935 382 C830 382 747 384 682 374 C643 368 614 348 589 319 C567 293 548 264 531 239 C520 223 502 219 490 230 C478 241 484 258 494 274 C510 300 529 324 546 346 C518 322 486 289 460 266 C446 254 427 256 419 270 C411 285 422 301 435 315 C458 340 486 365 511 385 C479 364 450 341 422 326 C405 317 388 324 385 340 C382 356 398 370 414 383 C443 406 471 426 498 443 C469 431 443 417 420 411 C402 406 389 418 395 435 C400 451 420 461 438 470 C499 500 566 514 642 512 C755 509 846 490 935 466 Z"/>
 <path class="finger-detail" d="M590 318 C556 292 527 258 503 231 M547 346 C509 315 474 282 437 260 M511 385 C476 357 437 332 402 319 M498 443 C465 423 432 404 407 397"/>
+<path class="palm-crease" d="M624 410 C578 391 539 397 501 421 M598 454 C555 438 521 447 489 464 M572 483 C539 472 507 479 477 488"/>
 </g>
 <g class="cinema-weave">
 <path d="M352 278 C392 250 422 268 450 301 C478 334 508 352 548 324"/>
