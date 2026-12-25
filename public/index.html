@@ -316,7 +316,7 @@ function applyLanguage(){
  $("flip").textContent=side==="back"?t.flipPalm:t.flipBack;
  $("results").querySelector(".label").textContent=t.results;
  $("again").textContent=t.again;
- $("searchStatus").textContent=t.searchStatus;
+ $("searchStatus").textContent=t.searchStatus;\n $("cinemaWait").textContent=t.searching;
  if(!roomCode)$("lobbyStatus").textContent=t.lobbyStatus;
  $("progress").textContent="0 "+t.found;
 }
@@ -394,14 +394,14 @@ function resetCinema(found=false){
   fresh.classList.remove("hidden","done","matched");
   buildCinemaSparks(fresh);
   if(found)fresh.classList.add("done","matched");
-  $("cinemaWait").textContent=found?"СОПЕРНИК НАЙДЕН":"ПОИСК СОПЕРНИКА";
+  $("cinemaWait").textContent=found?tr("foundStatus"):tr("searching");
   return fresh;
 }
 function sendMatchSearch(){
   if(!searching||!socket.connected||searchSentSocketId===socket.id)return;
   searchSentSocketId=socket.id;
   $("searchStatus").textContent=tr("searchRequest");
-  socket.timeout(10000).emit("match:find",{name:$("playerName").value||"Игрок"},(err,result)=>{
+  socket.timeout(10000).emit("match:find",{name:$("playerName").value||tr("player")},(err,result)=>{
     if(!searching)return;
     if(err||!result?.ok){searchSentSocketId=null;$("searchStatus").textContent=tr("searchRetry");return;}
     if(result.status==="waiting")$("searchStatus").textContent=tr("searchActive");
@@ -425,7 +425,7 @@ $("findOpponent").onclick=()=>{
   searching=true;matchFound=false;searchSentSocketId=null;
   $("findOpponent").disabled=true;$("createRoom").disabled=true;show("cancelSearch");
   const scene=resetCinema(false);scene.classList.remove("hidden");void scene.offsetWidth;
-  $("searchStatus").textContent="Подключаемся к FIVE и запускаем поиск…";
+  $("searchStatus").textContent=tr("connecting");
   if(socket.connected)sendMatchSearch();else socket.connect();
 };
 $("createRoom").onclick=()=>{
@@ -439,7 +439,7 @@ $("cancelSearch").onclick=()=>{
   socket.emit("match:cancel");
   $("searchCinematic").classList.add("hidden");
   $("findOpponent").disabled=false;$("createRoom").disabled=false;hide("cancelSearch");
-  $("searchStatus").textContent="Поиск отменён.";
+  $("searchStatus").textContent=tr("cancelled");
 };
 $("join").onclick=()=>{isHost=false;socket.emit("room:join",{code:$("joinCode").value,name:$("playerName").value||"Игрок"});};
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{settings.mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));syncSettings();});
