@@ -271,6 +271,15 @@ ko:{searchRequest:"요청을 보냈습니다. 상대를 찾는 중…",searchRet
 ja:{searchRequest:"リクエスト送信済み。相手を検索中…",searchRetry:"サーバーが検索を確認できませんでした。再接続中…",searchActive:"検索中です。相手が見つかるとルームコードが表示されます。",matchedCode:"相手が見つかりました。ルームコード：",connect:"サーバーに接続中…",disconnect:"接続が切れました。再接続中…",createWait:"ルームを作成中…",createError:"サーバーが作成を確認できませんでした。再試行してください。",codeMissing:"ルームコードはまだ届いていません。",copied:"コピーしました ✓",codeCopied:"コードをコピーしました。友達に送ってください。",manualCopy:"ルームコードを選択して手動でコピーしてください。",roomCreated:"ルームを作成しました。コードを友達に送ってください。",roomJoined:"ルームに参加しました。手のフィールドを準備してください。",getReady:"準備してください…",complete:"完了時間 ",seconds:" 秒",faster:" — より速い",resultFound:"個発見 · ",errors:" 秒 · ミス：",hidePeek:"相手のフィールドを隠す",showPeek:"相手のフィールドを表示",back:"手の甲 · ",palm:"手のひら · ",voiceSending:"音声メッセージを送信中…",voiceLarge:"録音ファイルが大きすぎます。",recording:"録音中… ■を押して送信（最大60秒）。",micPermission:"録音にはマイクへのアクセスを許可してください。",walkieActive:"トランシーバー使用中 — 離すと終了します。",walkieMic:"トランシーバーにはマイクが必要です。",walkieReady:"トランシーバー準備完了。",rtcFail:"音声接続を確立できませんでした。"},
 zh:{searchRequest:"请求已发送。正在寻找对手…",searchRetry:"服务器未确认搜索，正在重新连接…",searchActive:"搜索进行中。找到对手后将显示房间代码。",matchedCode:"已找到对手。房间代码：",connect:"正在连接服务器…",disconnect:"连接中断，正在重连…",createWait:"正在创建房间…",createError:"服务器未确认创建房间，请重试。",codeMissing:"尚未收到房间代码。",copied:"已复制 ✓",codeCopied:"代码已复制，请发送给朋友。",manualCopy:"请选中房间代码并手动复制。",roomCreated:"房间已创建。请把代码发给朋友。",roomJoined:"已加入房间。请准备手部场地。",getReady:"准备…",complete:"完成用时 ",seconds:" 秒",faster:" — 更快",resultFound:"已找到 · ",errors:" 秒 · 错误：",hidePeek:"隐藏对手场地",showPeek:"显示对手场地",back:"手背 · ",palm:"手掌 · ",voiceSending:"正在发送语音消息…",voiceLarge:"录音文件过大。",recording:"录音中…按 ■ 发送（最长60秒）。",micPermission:"请允许使用麦克风以进行录音。",walkieActive:"对讲机已开启 — 松开即可结束。",walkieMic:"对讲机需要麦克风权限。",walkieReady:"对讲机已就绪。",rtcFail:"无法建立语音连接。"}
 };
+Object.assign(uiExtra.ru,{player:"Игрок",readyState:"готов",notReady:"не готов",fieldReady:"поле готово"});
+Object.assign(uiExtra.en,{player:"Player",readyState:"ready",notReady:"not ready",fieldReady:"hand ready"});
+Object.assign(uiExtra.de,{player:"Spieler",readyState:"bereit",notReady:"nicht bereit",fieldReady:"Hand bereit"});
+Object.assign(uiExtra.fr,{player:"Joueur",readyState:"prêt",notReady:"pas prêt",fieldReady:"main prête"});
+Object.assign(uiExtra.es,{player:"Jugador",readyState:"listo",notReady:"no listo",fieldReady:"mano lista"});
+Object.assign(uiExtra.it,{player:"Giocatore",readyState:"pronto",notReady:"non pronto",fieldReady:"mano pronta"});
+Object.assign(uiExtra.ko,{player:"플레이어",readyState:"준비됨",notReady:"준비 안 됨",fieldReady:"필드 준비됨"});
+Object.assign(uiExtra.ja,{player:"プレイヤー",readyState:"準備完了",notReady:"未準備",fieldReady:"フィールド準備完了"});
+Object.assign(uiExtra.zh,{player:"玩家",readyState:"已准备",notReady:"未准备",fieldReady:"场地已准备"});
 const tr=key=>uiExtra[$("language").value]?.[key]||translations[$("language").value]?.[key]||translations.ru[key]||key;
 function applyLanguage(){
  const t=translations[$("language").value]||translations.ru;
