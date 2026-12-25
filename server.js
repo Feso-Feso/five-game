@@ -78,7 +78,7 @@ function finishMatch(room, reason) {
 }
 io.on("connection", socket => {
   socket.on("match:find", ({ name } = {}, acknowledge = () => {}) => {
-    const cleanName = String(name || "Игрок").slice(0,20);
+    const cleanName = String(name || "Игрок").trim().slice(0,20) || "Игрок";
     const queuedIndex = matchmakingQueue.findIndex(x => x.id !== socket.id && x.connected);
     if (queuedIndex < 0) {
       if (!matchmakingQueue.some(x => x.id === socket.id)) matchmakingQueue.push({id:socket.id,name:cleanName,connected:true});
@@ -109,9 +109,15 @@ io.on("connection", socket => {
     if(i>=0) matchmakingQueue.splice(i,1);
   });
   socket.on("room:create", ({ name, settings } = {}, acknowledge = () => {}) => {
+    const existing = rooms.get(socket.data.roomCode);
+    if (existing && existing.phase === "lobby" && existing.players.length === 1 && getPlayer(existing, socket.id)) {
+      socket.emit("room:created", { code: existing.code, settings: existing.settings });
+      acknowledge({ ok: true, code: existing.code, reused: true });
+      return;
+    }
     let roomCode; do { roomCode = code(); } while (rooms.has(roomCode));
     const room = { code: roomCode, settings: cleanSettings(settings), phase: "lobby", players: [] };
-    room.players.push({ id: socket.id, name: String(name || "Player 1").slice(0, 20), ready: false, field: null, found: 0, errors: 0 });
+    room.players.push({ id: socket.id, name: String(name || "Player 1").trim().slice(0, 20) || "Player 1", ready: false, field: null, found: 0, errors: 0 });
     rooms.set(roomCode, room); socket.join(roomCode); socket.data.roomCode = roomCode;
     socket.emit("room:created", { code: roomCode, settings: room.settings }); emitRoom(room); acknowledge({ok:true,code:roomCode});
   });
@@ -119,7 +125,7 @@ io.on("connection", socket => {
     const room = rooms.get(String(input || "").trim());
     if (!room) return fail(socket, "Комната не найдена. Проверь код.");
     if (room.players.length >= 2 || room.phase !== "lobby") return fail(socket, "Комната уже заполнена или матч начался.");
-    room.players.push({ id: socket.id, name: String(name || "Player 2").slice(0, 20), ready: false, field: null, found: 0, errors: 0 });
+    room.players.push({ id: socket.id, name: String(name || "Player 2").trim().slice(0, 20) || "Player 2", ready: false, field: null, found: 0, errors: 0 });
     socket.join(room.code); socket.data.roomCode = room.code;
     socket.emit("room:joined", { code: room.code, settings: room.settings }); emitRoom(room); acknowledge({ok:true,code:room.code});
   });
