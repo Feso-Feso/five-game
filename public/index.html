@@ -300,6 +300,45 @@ body:before{background:radial-gradient(ellipse at center,transparent 30%,rgba(0,
 .board .num{z-index:2!important;color:#f5f0df!important;text-shadow:0 1px 4px #000,0 0 8px rgba(255,244,208,.42)!important}
 .game .board .num{font-size:clamp(14px,3.2vw,18px)!important}
 @media(max-width:480px){.game .board,#ownBoard{width:min(94vw,500px,calc(76vh * .7142857));aspect-ratio:5/7;margin:8px auto 12px}.game .board .hand-outline,#ownBoard .hand-outline{opacity:1}}
+
+/* Full-screen black play surface; large centered reference hand */
+#game.panel{position:fixed!important;inset:0!important;z-index:40!important;width:100vw!important;max-width:none!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;overflow-y:auto!important;overflow-x:hidden!important;border:0!important;border-radius:0!important;background:#000!important;box-shadow:none!important;display:flex;flex-direction:column;gap:0}
+#game.panel.hidden{display:none!important}
+#game .gamehead{flex:0 0 auto;padding:8px 18px 0;background:#000;border:0}
+#game .target{flex:0 0 auto;margin:2px 0 0;padding:0;line-height:1.02}
+#game .game-layout{position:relative;flex:1 0 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 0 2px;background:#000}
+#game .game-layout>.label{margin:0 0 3px!important;font-size:10px;letter-spacing:.18em;opacity:.72}
+#game .board,#ownBoard{width:min(96vw,calc(68dvh * .62),560px)!important;height:min(68dvh,760px)!important;aspect-ratio:0.62!important;flex:0 0 auto;margin:0 auto!important;position:relative;overflow:hidden!important;border:0!important;border-radius:0!important;background:#000!important;box-shadow:none!important;isolation:isolate}
+#game .board .hand-outline,#ownBoard .hand-outline,.mini-board .hand-outline{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover!important;object-position:center center!important;transform:scale(1.2);transform-origin:center center;z-index:0;pointer-events:none;opacity:1;filter:none!important}
+#game .board.back-side .hand-outline{transform:scaleX(-1) scale(1.2)}
+#game .board .num,#ownBoard .num{z-index:2!important;color:#f5f2e9!important;text-shadow:0 1px 3px #000,0 0 5px rgba(0,0,0,.9)!important;font-size:clamp(12px,3.3vw,17px)!important;min-width:0!important;min-height:0!important;line-height:1!important;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:auto}
+#game .row,#game .status{flex:0 0 auto;margin-left:12px;margin-right:12px}
+#game .row{padding:2px 8px 4px}
+#game .status{padding-bottom:4px}
+#game .opponent-peek{position:fixed;top:calc(env(safe-area-inset-top) + 52px);right:12px;z-index:60}
+#game .mini-screen{z-index:59;position:fixed;top:calc(env(safe-area-inset-top) + 98px);right:12px;width:clamp(116px,32vw,160px);background:#050505;border:1px solid rgba(220,240,230,.25)}
+#game .mini-board{width:100%;aspect-ratio:.62!important;overflow:hidden!important;background:#000}
+#game .mini-board .hand-outline{transform:scale(1.2)}
+#game .mini-board .num{font-size:7px!important}
+@media(max-width:480px){
+ #game .gamehead{padding-top:calc(env(safe-area-inset-top) + 5px)}
+ #game .board,#ownBoard{width:min(96vw,calc(66dvh * .62),560px)!important;height:min(66dvh,720px)!important;aspect-ratio:.62!important}
+ #game .board .num,#ownBoard .num{font-size:clamp(12px,3.5vw,16px)!important}
+}
+@media(max-height:700px){#game .board,#ownBoard{height:60dvh!important;width:min(94vw,calc(60dvh * .62),520px)!important}}
+/* Matched scene: deliberate 17-second order, no simultaneous decorative effects */
+.search-cinematic.matched .cinema-left{animation:cinemaDraw 4.2s cubic-bezier(.42,0,.18,1) .2s forwards,cinemaMeet 1.45s cubic-bezier(.2,.8,.2,1) 4.25s forwards!important}
+.search-cinematic.matched .cinema-right{animation:cinemaDraw 4.2s cubic-bezier(.42,0,.18,1) .2s forwards,cinemaMeetR 1.45s cubic-bezier(.2,.8,.2,1) 4.25s forwards!important}
+.search-cinematic.matched .finger-detail{animation:detailIn 1s ease 5.35s forwards!important}
+.search-cinematic.matched .cinema-contact{animation:contactHold 2.1s ease-in-out 5.8s forwards!important}
+.search-cinematic.matched .cinema-weave{animation:cinemaWeave 3.1s cubic-bezier(.3,.7,.2,1) 7.55s forwards!important}
+.search-cinematic.matched .cinema-flare{animation:cinemaFlash 2.35s cubic-bezier(.2,.7,.2,1) 11.05s forwards!important}
+.search-cinematic.matched .cinema-whiteout{animation:whiteout 1.9s ease 11.35s forwards!important}
+.search-cinematic.matched .cinema-dust{animation:dustReveal .1s linear 12.15s forwards!important}
+.search-cinematic.matched .cinema-dust circle{animation:sparkScatter var(--dur) ease-out calc(var(--delay) + 12.15s) forwards!important}
+.search-cinematic.matched .cinema-found{animation:cinemaWord 1s ease 15.05s forwards!important}
+.search-cinematic.matched .cinema-hands{animation:cinemaHandsFade 1.4s ease 11.9s forwards!important}
+.search-cinematic.matched{animation:sceneFade 1.2s ease 17.25s forwards!important}
 </style></head><body><div id="searchCinematic" class="search-cinematic hidden" aria-live="polite">
 <div class="cinema-flare"></div><svg class="cinema-dust" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="cinema-whiteout"></div>
 <svg class="cinema-hands" viewBox="0 0 900 560" aria-hidden="true">
@@ -568,25 +607,25 @@ async function copyRoomCode(){
   }catch(e){$("lobbyStatus").textContent=value+" — "+tr("manualCopy");return false;}
 }
 $("copyCode").onclick=copyRoomCode;
-const HAND_POLYGON=[[179,560],[166,505],[150,455],[131,407],[116,365],[96,326],[66,280],[45,244],[42,220],[48,204],[60,194],[77,195],[93,211],[112,236],[128,260],[124,210],[120,158],[117,111],[121,79],[132,61],[147,57],[160,67],[168,90],[176,143],[184,171],[190,140],[195,91],[198,53],[208,34],[223,34],[234,51],[235,82],[233,136],[237,168],[246,142],[255,102],[269,69],[286,69],[299,85],[296,111],[281,160],[275,195],[296,172],[317,148],[334,158],[339,174],[329,198],[307,229],[294,267],[287,315],[274,365],[258,415],[244,466],[239,520],[239,560]];
+const HAND_POLYGON=[[178,560],[171,514],[158,470],[145,426],[128,386],[108,348],[82,313],[58,278],[44,246],[43,222],[51,205],[66,198],[83,204],[104,226],[126,254],[144,278],[155,270],[151,235],[145,192],[139,151],[135,112],[137,82],[148,64],[164,60],[178,70],[187,95],[194,133],[199,164],[205,132],[210,91],[217,56],[231,39],[248,40],[260,56],[262,83],[255,126],[249,165],[257,180],[273,148],[290,115],[307,91],[325,90],[338,105],[337,130],[322,167],[303,211],[292,239],[307,222],[329,202],[346,207],[356,224],[350,246],[331,278],[312,314],[299,354],[287,398],[272,443],[256,490],[248,535],[245,560]];
 function pointSegmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/len)):0;return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));}
 function insideHand(x,y,margin=12){let inside=false,min=Infinity;for(let i=0,j=HAND_POLYGON.length-1;i<HAND_POLYGON.length;j=i++){const a=HAND_POLYGON[i],b=HAND_POLYGON[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside;min=Math.min(min,pointSegmentDistance(x,y,a[0],a[1],b[0],b[1]));}return inside&&min>=margin;}
 function generateField(){
- const n=count(),pts=[],minGap=n>=100?20:31;
+ const n=count(),pts=[],minGap=n>=100?18:n>=50?25:30,edgeMargin=n>=100?15:23;
  for(let i=1;i<=n;i++){
   let p=null,tries=0;
-  while(tries++<1600){
-   const x=42+Math.random()*326,y=55+Math.random()*475;
-   if(!insideHand(x,y,12))continue;
+  while(tries++<2600){
+   const x=38+Math.random()*324,y=28+Math.random()*524;
+   if(!insideHand(x,y,edgeMargin))continue;
    if(pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*560-y)<minGap))continue;
    p={n:i,x:x/400,y:y/560,...(n>=100?{side:i<=50?"palm":"back"}:{})};break;
   }
   if(!p){
-   for(let y=70;y<540&&!p;y+=25)for(let x=45;x<365&&!p;x+=25){
-    if(insideHand(x,y,20)&&!pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*560-y)<minGap))p={n:i,x:x/400,y:y/560,...(n>=100?{side:i<=50?"palm":"back"}:{})};
+   for(let y=28;y<550&&!p;y+=12)for(let x=38;x<362&&!p;x+=12){
+    if(insideHand(x,y,edgeMargin+2)&&!pts.some(q=>Math.hypot((q.x*400-x)*.92,q.y*560-y)<minGap))p={n:i,x:x/400,y:y/560,...(n>=100?{side:i<=50?"palm":"back"}:{})};
    }
   }
-  if(!p)throw new Error("Не удалось разместить все числа внутри контура руки");
+  if(!p)throw new Error("Не удалось разместить все числа внутри безопасной области ладони");
   pts.push(p);
  }
  return pts;
