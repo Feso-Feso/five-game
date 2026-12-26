@@ -1010,10 +1010,62 @@ socket.on("match:found",d=>beginMatchedSequence(d?.code));
 socket.on("match:searching",()=>{
   $("searchStatus").textContent=tr("searching");
 });
-socket.on("room:update",r=>{lastRoomSnapshot=r;if(ownField.length&&r.players?.length&&r.players.every(p=>!p.hasField)){ownField=[];hide("fieldPreview");$("ready").disabled=false;status(tr("newSettings"));}if(r.settings){settings=r.settings;document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===settings.mode));$("hiddenGoal").checked=settings.hidden;$("duration").value=settings.duration;$("autoPlace").checked=settings.placement==="AUTO";} $("players").textContent=r.players.map((p,i)=>(p.name||tr("player")+" "+(i+1))+" — "+(p.ready?tr("readyState"):tr("notReady"))+(p.hasField?" · "+tr("fieldReady"):"")).join("  |  ");if(r.players.length===2)status(tr("roomReady"));});
+socket.on("room:update",r=>{
+ lastRoomSnapshot=r;
+ if(ownField.length&&r.players?.length&&r.players.every(p=>!p.hasField)){
+  ownField=[];hide("fieldPreview");$("ready").disabled=false;status(tr("newSettings"));
+ }
+ if(r.settings){
+  settings=r.settings;
+  document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===settings.mode));
+  $("hiddenGoal").checked=settings.hidden;$("duration").value=settings.duration;$("autoPlace").checked=settings.placement==="AUTO";
+ }
+ $("players").textContent=r.players.map((p,i)=>(p.name||tr("player")+" "+(i+1))+" — "+(p.ready?tr("readyState"):tr("notReady"))+(p.hasField?" · "+tr("fieldReady"):"")).join("  |  ");
+ if(r.phase==="countdown"||r.phase==="playing"){
+  hide("lobby");show("game");
+  if(r.phase==="playing"&&$("gameStatus").textContent!==tr("gameReady"))$("gameStatus").textContent="Подключаем игровое поле…";
+ }else if(r.phase==="lobby"&&r.players.length===2){
+  if(!$("game").classList.contains("hidden"))hide("game");
+  show("lobby");status(tr("roomReady"));
+ }
+});
 socket.on("app:error",m=>{const keys={"Комната не найдена. Проверь код.":"notFound","Комната уже заполнена или матч начался.":"fullRoom","Игровое поле не прошло проверку.":"fieldInvalid","Сначала подготовь игровое поле.":"needField"};const message=keys[m]?tr(keys[m]):m;status(message);$("gameStatus").textContent=message;});
-socket.on("match:countdown",d=>{hide("lobby");show("game");$("target").textContent=String(d.seconds);$("gameStatus").textContent=tr("getReady");});socket.on("match:pleasant",()=>{$("target").textContent="";$("gameStatus").textContent=tr("pleasant");});
-socket.on("match:start",d=>{settings=d.settings;opponentField=d.opponentField||[];ownField=d.ownField||ownField;side="palm";opponentSide="palm";$("opponentMiniPanel").classList.remove("peek-open");$("opponentPeek").setAttribute("aria-expanded","false");$("opponentPeek").setAttribute("aria-label",tr("showPeek"));$("flip").classList.add("hidden");$("flip").textContent=tr("flipBack");found.clear();next=1;opponentFound=0;started=Date.now();$("gameMode").textContent=settings.mode;updateTarget();drawHand($("opponentBoard"),opponentField,true);drawMini();$("gameStatus").textContent=tr("gameReady");clearInterval(tick);tick=setInterval(()=>{const ms=Date.now()-started;$("timer").textContent=new Date(ms).toISOString().slice(14,19)+"."+Math.floor(ms%1000/100);},100);});
+socket.on("match:countdown",d=>{
+ hide("lobby");show("game");
+ $("target").textContent=String(d.seconds);
+ $("gameStatus").textContent=tr("getReady");
+});
+socket.on("match:pleasant",()=>{
+ hide("lobby");show("game");
+ $("target").textContent="";
+ $("gameStatus").textContent=tr("pleasant");
+});
+socket.on("match:start",d=>{
+ try{
+  hide("lobby");show("game");
+  settings=d.settings;opponentField=Array.isArray(d.opponentField)?d.opponentField:[];
+  ownField=Array.isArray(d.ownField)?d.ownField:ownField;
+  if(!opponentField.length)throw new Error("Сервер не передал игровое поле соперника.");
+  side="palm";opponentSide="palm";
+  $("opponentMiniPanel").classList.remove("peek-open");
+  $("opponentPeek").setAttribute("aria-expanded","false");
+  $("opponentPeek").setAttribute("aria-label",tr("showPeek"));
+  $("flip").classList.add("hidden");$("flip").textContent=tr("flipBack");
+  found.clear();next=1;opponentFound=0;started=Date.now();
+  $("gameMode").textContent=settings.mode;updateTarget();
+  drawHand($("opponentBoard"),opponentField,true);drawMini();
+  $("gameStatus").textContent=tr("gameReady");
+  clearInterval(tick);
+  tick=setInterval(()=>{
+   const ms=Date.now()-started;
+   $("timer").textContent=new Date(ms).toISOString().slice(14,19)+"."+Math.floor(ms%1000/100);
+  },100);
+ }catch(error){
+  console.error("FIVE match screen transition failed",error);
+  hide("lobby");show("game");
+  $("gameStatus").textContent="Не удалось открыть игровое поле: "+error.message;
+ }
+});
 function updateTarget(){$("target").textContent=settings.hidden?"—":next;$("progress").textContent=found.size+" "+tr("found");}
 socket.on("number:correct",d=>{found.add(next);next=d.next;drawHand($("opponentBoard"),opponentField,true);updateTarget();$("gameStatus").textContent="";});
 socket.on("number:wrong",()=>{const board=$("opponentBoard");board.animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:160});board.style.background="#241014";setTimeout(()=>board.style.background="#070707",450);});
