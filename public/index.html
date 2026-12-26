@@ -911,17 +911,29 @@ function drawHand(el,field,clickable=false){
 
 $("ready").onclick=()=>{
  if(!ownField.length){status("Сначала подготовь поле.");return;}
- $("ready").disabled=true;
- status(tr("waitReady"));
- socket.timeout(10000).emit("player:ready",(err,result)=>{
-  if(err||!result?.ok){
-   $("ready").disabled=false;
-   const messages={waitOpponent:"Ожидай подключения второго игрока. После его входа нажми «ГОТОВ» ещё раз.",needField:"Сначала подготовь игровое поле.",roomUnavailable:"Комната недоступна. Перезайди в неё."};
-   status(messages[result?.error]||"Сервер не подтвердил готовность. Нажми «ГОТОВ» ещё раз.");
-   return;
-  }
-  status(result.waiting?"Готово. Ожидаем готовность соперника…":"Оба игрока готовы. Запускаем матч…");
- });
+ if(!$("ready").disabled){
+  $("ready").disabled=true;
+  status("Отправляем игровое поле и подтверждаем готовность…");
+  // Always submit the latest field immediately before READY. This also covers
+  // manual drag updates, which are intentionally sent without a separate UI wait.
+  socket.timeout(10000).emit("field:submit",ownField,(fieldErr,fieldResult)=>{
+   if(fieldErr||!fieldResult?.ok){
+    $("ready").disabled=false;
+    const fieldMessages={fieldInvalid:"Поле не прошло проверку. Сгенерируй его заново.",roomUnavailable:"Комната недоступна. Перезайди в неё.",playerNotInRoom:"Ты больше не находишься в комнате. Перезайди по коду."};
+    status(fieldMessages[fieldResult?.error]||"Не удалось отправить поле. Проверь соединение и повтори.");
+    return;
+   }
+   socket.timeout(10000).emit("player:ready",(readyErr,readyResult)=>{
+    if(readyErr||!readyResult?.ok){
+     $("ready").disabled=false;
+     const messages={waitOpponent:"Ожидай подключения второго игрока. После его входа нажми «ГОТОВ» ещё раз.",needField:"Сначала подготовь игровое поле.",roomUnavailable:"Комната недоступна. Перезайди в неё.",playerNotInRoom:"Ты больше не находишься в комнате. Перезайди по коду."};
+     status(messages[readyResult?.error]||"Сервер не подтвердил готовность. Нажми «ГОТОВ» ещё раз.");
+     return;
+    }
+    status(readyResult.waiting?"Готово. Ожидаем готовность соперника…":"Оба игрока готовы. Запускаем матч…");
+   });
+  });
+ }
 };
 socket.on("room:created",async d=>{settings=d.settings;enterRoom(d.code);show("hostSettings");status(tr("roomCreated"));await copyRoomCode();});
 socket.on("room:joined",d=>{settings=d.settings;enterRoom(d.code);show("hostSettings");document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===settings.mode));$("hiddenGoal").checked=settings.hidden;$("duration").value=settings.duration;$("autoPlace").checked=settings.placement==="AUTO";status(tr("roomJoined"));});
