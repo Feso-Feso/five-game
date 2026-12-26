@@ -802,10 +802,10 @@ $("cancelSearch").onclick=()=>{
   $("findOpponent").disabled=false;$("createRoom").disabled=false;hide("cancelSearch");
   $("searchStatus").textContent=tr("cancelled");
 };
-$("joinCode").addEventListener("input",()=>{$("joinCode").value=$("joinCode").value.replace(/\\D/g,"").slice(0,6);$("joinStatus").textContent="";});
+$("joinCode").addEventListener("input",()=>{$("joinCode").value=$("joinCode").value.replace(/\D/g,"").slice(0,6);$("joinStatus").textContent="";});
 $("join").onclick=()=>{
  const invite=$("joinCode").value.trim();
- if(!/^\\d{6}$/.test(invite)){$("joinStatus").textContent="Введи шестизначный код комнаты.";return;}
+ if(!/^\d{6}$/.test(invite)){$("joinStatus").textContent="Введи шестизначный код комнаты.";return;}
  if(!socket.connected){$("joinStatus").textContent="Подключаемся к серверу…";socket.connect();return;}
  $("join").disabled=true;$("joinStatus").textContent="Подключаемся к комнате…";
  socket.timeout(10000).emit("room:join",{code:invite,name:$("playerName").value||"Игрок"},(err,result)=>{
