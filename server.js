@@ -129,24 +129,45 @@ io.on("connection", socket => {
     socket.join(room.code); socket.data.roomCode = room.code;
     socket.emit("room:joined", { code: room.code, settings: room.settings }); emitRoom(room); acknowledge({ok:true,code:room.code});
   });
-  socket.on("room:settings", settings => {
-    const room = rooms.get(socket.data.roomCode); if (!room || room.phase !== "lobby") return;
-    const player = getPlayer(room, socket.id); if (!player) return;
+  socket.on("room:settings", (settings, acknowledge = () => {}) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.phase !== "lobby") { acknowledge({ ok: false, error: "roomUnavailable" }); return; }
+    const player = getPlayer(room, socket.id);
+    if (!player) { acknowledge({ ok: false, error: "playerNotInRoom" }); return; }
     room.settings = cleanSettings(settings);
     room.players.forEach(p => { p.ready = false; p.field = null; });
     emitRoom(room);
+    acknowledge({ ok: true, settings: room.settings });
   });
-  socket.on("field:submit", field => {
-    const room = rooms.get(socket.data.roomCode); if (!room || room.phase !== "lobby") return;
-    const p = getPlayer(room, socket.id); if (!p) return;
+  socket.on("field:submit", (field, acknowledge = () => {}) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.phase !== "lobby") { acknowledge({ ok: false, error: "roomUnavailable" }); return; }
+    const p = getPlayer(room, socket.id);
+    if (!p) { acknowledge({ ok: false, error: "playerNotInRoom" }); return; }
     const count = MODES[room.settings.mode];
-    if (!validField(field, count)) return fail(socket, "Игровое поле не прошло проверку.");
-    p.field = field.map(({n,x,y,side}) => ({n,x,y,...(side ? {side} : {})})); p.ready = false; emitRoom(room);
+    if (!validField(field, count)) {
+      fail(socket, "Игровое поле не прошло проверку.");
+      acknowledge({ ok: false, error: "fieldInvalid" });
+      return;
+    }
+    p.field = field.map(({n,x,y,side}) => ({n,x,y,...(side ? {side} : {})}));
+    p.ready = false;
+    emitRoom(room);
+    acknowledge({ ok: true, count });
   });
-  socket.on("player:ready", () => {
-    const room = rooms.get(socket.data.roomCode); if (!room || room.phase !== "lobby" || room.players.length !== 2) return;
-    const p = getPlayer(room, socket.id); if (!p || !p.field) return fail(socket, "Сначала подготовь игровое поле.");
-    p.ready = true; emitRoom(room);
+  socket.on("player:ready", (acknowledge = () => {}) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.phase !== "lobby") { acknowledge({ ok: false, error: "roomUnavailable" }); return; }
+    if (room.players.length !== 2) { acknowledge({ ok: false, error: "waitOpponent" }); return; }
+    const p = getPlayer(room, socket.id);
+    if (!p || !p.field) {
+      fail(socket, "Сначала подготовь игровое поле.");
+      acknowledge({ ok: false, error: "needField" });
+      return;
+    }
+    p.ready = true;
+    emitRoom(room);
+    acknowledge({ ok: true, waiting: !room.players.every(x => x.ready && x.field) });
     if (room.players.every(x => x.ready && x.field)) startMatch(room);
   });
   socket.on("number:tap", n => {
