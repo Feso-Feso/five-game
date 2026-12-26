@@ -670,7 +670,32 @@ function makeDraggable(board,field){
   };
  });
 }
-const prepareButtonHandler=()=>{settings.placement=$("autoPlace").checked?"AUTO":"MANUAL";ownField=generateField();drawHand($("ownBoard"),ownField);show("fieldPreview");socket.emit("field:submit",ownField);status(tr("prepareStatus"));if(settings.placement==="MANUAL")makeDraggable($("ownBoard"),ownField);};
+const prepareButtonHandler=()=>{
+ settings.placement=$("autoPlace").checked?"AUTO":"MANUAL";
+ try{
+  ownField=generateField();
+  drawHand($("ownBoard"),ownField);
+  show("fieldPreview");
+  $("ready").disabled=true;
+  status(tr("prepareStatus"));
+  if(settings.placement==="MANUAL")makeDraggable($("ownBoard"),ownField);
+  socket.timeout(10000).emit("field:submit",ownField,(err,result)=>{
+   if(err||!result?.ok){
+    $("ready").disabled=false;
+    status(result?.error==="fieldInvalid"?"Поле не прошло проверку. Сгенерируй его заново.":"Не удалось отправить поле. Проверь соединение и повтори.");
+    return;
+   }
+   status("Поле принято сервером: "+result.count+" чисел. Ожидай второго игрока и нажми «ГОТОВ».");
+   $("ready").disabled=false;
+  });
+ }catch(error){
+  ownField=[];
+  hide("fieldPreview");
+  $("ready").disabled=false;
+  status("Не удалось создать игровое поле: "+(error?.message||"ошибка генерации"));
+  console.error("FIVE field generation failed",error);
+ }
+};
 $("prepare").onclick=prepareButtonHandler;
 $("reshuffle").onclick=()=>{$("prepare").click();};
 const originalStartHandler=null;
@@ -782,7 +807,15 @@ document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{settings.mode
 $("hiddenGoal").onchange=()=>{settings.hidden=$("hiddenGoal").checked;syncSettings();};
 $("duration").onchange=()=>{settings.duration=Math.max(1,Math.min(60,Number($("duration").value)||5));syncSettings();};
 $("autoPlace").onchange=()=>{settings.placement=$("autoPlace").checked?"AUTO":"MANUAL";};
-function syncSettings(){socket.emit("room:settings",settings);}
+function syncSettings(){
+ socket.timeout(10000).emit("room:settings",settings,(err,result)=>{
+  if(err||!result?.ok){
+   status("Не удалось сохранить режим игры. Проверь соединение и повтори.");
+   return;
+  }
+  settings=result.settings;
+ });
+}
 async function copyRoomCode(){
   const value=String(roomCode||$("roomCode").textContent||"").trim();
   if(!/^\d{6}$/.test(value)){$("lobbyStatus").textContent=tr("codeMissing");return false;}
@@ -876,7 +909,20 @@ function drawHand(el,field,clickable=false){
  });
 }
 
-$("ready").onclick=()=>{if(!ownField.length){status("Сначала подготовь поле.");return;}socket.emit("player:ready");$("ready").disabled=true;status(tr("waitReady"));};
+$("ready").onclick=()=>{
+ if(!ownField.length){status("Сначала подготовь поле.");return;}
+ $("ready").disabled=true;
+ status(tr("waitReady"));
+ socket.timeout(10000).emit("player:ready",(err,result)=>{
+  if(err||!result?.ok){
+   $("ready").disabled=false;
+   const messages={waitOpponent:"Ожидай подключения второго игрока. После его входа нажми «ГОТОВ» ещё раз.",needField:"Сначала подготовь игровое поле.",roomUnavailable:"Комната недоступна. Перезайди в неё."};
+   status(messages[result?.error]||"Сервер не подтвердил готовность. Нажми «ГОТОВ» ещё раз.");
+   return;
+  }
+  status(result.waiting?"Готово. Ожидаем готовность соперника…":"Оба игрока готовы. Запускаем матч…");
+ });
+};
 socket.on("room:created",async d=>{settings=d.settings;enterRoom(d.code);show("hostSettings");status(tr("roomCreated"));await copyRoomCode();});
 socket.on("room:joined",d=>{settings=d.settings;enterRoom(d.code);show("hostSettings");document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===settings.mode));$("hiddenGoal").checked=settings.hidden;$("duration").value=settings.duration;$("autoPlace").checked=settings.placement==="AUTO";status(tr("roomJoined"));});
 async function playMatchCinema(scene){
