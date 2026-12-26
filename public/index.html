@@ -849,7 +849,7 @@ function fieldCandidates(box,step,edge){
  const [x1,x2,y1,y2]=box,out=[];
  for(let y=y1;y<=y2;y+=step)for(let x=x1;x<=x2;x+=step){
   const px=x+(Math.random()-.5)*4,py=y+(Math.random()-.5)*4;
-  if(insideHand(px,py,edge))out.push({x:px,y:py});
+  if(px>=16&&px<=384&&py>=34.8&&py<=835.2&&insideHand(px,py,edge))out.push({x:px,y:py});
  }
  for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
  return out;
