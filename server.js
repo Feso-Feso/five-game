@@ -122,7 +122,7 @@ io.on("connection", socket => {
     socket.emit("room:created", { code: roomCode, settings: room.settings }); emitRoom(room); acknowledge({ok:true,code:roomCode});
   });
   socket.on("room:join", ({ code: input, name } = {}, acknowledge = () => {}) => {
-    const room = rooms.get(String(input || "").replace(/\\D/g, "").trim());
+    const room = rooms.get(String(input || "").replace(/\D/g, "").trim());
     if (!room) { acknowledge({ ok: false, error: "notFound" }); return fail(socket, "Комната не найдена. Проверь код."); }
     if (room.players.length >= 2 || room.phase !== "lobby") { acknowledge({ ok: false, error: "full" }); return fail(socket, "Комната уже заполнена или матч начался."); }
     room.players.push({ id: socket.id, name: String(name || "Player 2").trim().slice(0, 20) || "Player 2", ready: false, field: null, found: 0, errors: 0 });
